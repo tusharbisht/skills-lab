@@ -1,4 +1,4 @@
-# Scaler Skills — Vector Databases
+# Learn Skills — Vector Databases
 
 Interactive, hands-on lab environment for learning vector databases using real-world insurance use cases.
 

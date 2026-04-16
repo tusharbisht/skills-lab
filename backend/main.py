@@ -1,4 +1,4 @@
-"""FastAPI server for Scaler Skills — Vector Database module."""
+"""FastAPI server for Learn Skills — Vector Database module."""
 
 import json
 import traceback
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
         client.close()
 
 
-app = FastAPI(title="Scaler Skills — Vector Databases", lifespan=lifespan)
+app = FastAPI(title="Learn Skills — Vector Databases", lifespan=lifespan)
 
 
 # --- API Models ---

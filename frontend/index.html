@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Scaler Skills — Vector Databases</title>
+<title>Learn Skills — Vector Databases</title>
 <style>
 :root {
   --bg-primary: #0f1219;
@@ -1543,7 +1543,8 @@ body.point-mode .point-hover-outline { display: block; }
 <!-- Auth Screen -->
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
-    <h2 id="authTitle">Welcome to Scaler Skills</h2>
+    <img src="https://www.scaler.com/storyblok-assets/f/290352327034910/190x40/762eb27df8/scaler-logo.svg" alt="Scaler" style="height: 32px; margin-bottom: 16px; filter: brightness(0) invert(1);">
+    <h2 id="authTitle">Welcome to Learn Skills</h2>
     <div class="auth-subtitle" id="authSubtitle">Sign in to track your progress through the course</div>
     <div class="auth-course-badge">Course: Vector Databases</div>
 
@@ -1574,7 +1575,8 @@ body.point-mode .point-hover-outline { display: block; }
 <aside class="sidebar">
   <div class="sidebar-header">
     <div class="logo">
-      <h1>Scaler Skills</h1>
+      <img src="https://www.scaler.com/storyblok-assets/f/290352327034910/190x40/762eb27df8/scaler-logo.svg" alt="Scaler" style="height: 28px; filter: brightness(0) invert(1);">
+      <h1>Learn Skills</h1>
     </div>
     <div class="lab-tag">Vector Databases</div>
     <div class="course-tag">Course &middot; 5 modules &middot; ~2 hours</div>
@@ -3118,7 +3120,7 @@ function saveUsers(users) {
 function toggleAuthMode() {
   authMode = authMode === 'login' ? 'register' : 'login';
   const isReg = authMode === 'register';
-  document.getElementById('authTitle').textContent = isReg ? 'Create Your Account' : 'Welcome to Scaler Skills';
+  document.getElementById('authTitle').textContent = isReg ? 'Create Your Account' : 'Welcome to Learn Skills';
   document.getElementById('authSubtitle').textContent = isReg
     ? 'Register to start the Vector Databases course'
     : 'Sign in to track your progress through the course';
