@@ -1,0 +1,3247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scaler Skills — Vector Databases</title>
+<style>
+:root {
+  --bg-primary: #0f1219;
+  --bg-secondary: #161b26;
+  --bg-tertiary: #1c2333;
+  --bg-card: #1e2538;
+  --border: #2a3352;
+  --border-active: #4a7cff;
+  --text-primary: #e8ecf4;
+  --text-secondary: #8892a8;
+  --text-muted: #5a6478;
+  --accent: #4a7cff;
+  --accent-hover: #6190ff;
+  --accent-glow: rgba(74, 124, 255, 0.15);
+  --success: #34d399;
+  --success-bg: rgba(52, 211, 153, 0.1);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.1);
+  --error: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.1);
+  --teal: #2dd4bf;
+  --teal-bg: rgba(45, 212, 191, 0.08);
+  --font-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --sidebar-width: 300px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+}
+
+/* --- Sidebar --- */
+.sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.sidebar-header {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-header .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+/* logo-icon removed */
+
+.sidebar-header h1 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sidebar-header .lab-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--teal);
+  background: var(--teal-bg);
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-top: 8px;
+}
+
+.sidebar-status {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.status-dot.connected { background: var(--success); }
+.status-dot.error { background: var(--error); }
+
+.module-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px;
+}
+
+.module-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+}
+
+.module-item:hover { background: var(--bg-tertiary); }
+.module-item.active { background: var(--accent-glow); border: 1px solid rgba(74, 124, 255, 0.3); }
+
+.module-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.module-item.active .module-num { border-color: var(--accent); color: var(--accent); }
+.module-item.completed .module-num { border-color: var(--success); background: var(--success); color: var(--bg-primary); }
+
+.module-info h3 { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.module-info .module-meta { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.progress-bar-container { width: 100%; height: 4px; background: var(--bg-tertiary); border-radius: 2px; margin-top: 8px; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--teal)); border-radius: 2px; transition: width 0.3s; }
+
+/* --- Main Content --- */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.main-header {
+  padding: 20px 32px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.main-header h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.main-header .subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+
+.objectives {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.objective {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  padding: 5px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+}
+
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+}
+
+.step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 32px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.step-dots { display: flex; gap: 8px; }
+.step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.step-dot.active { border-color: var(--accent); background: var(--accent); }
+.step-dot.completed { border-color: var(--success); background: var(--success); }
+
+.nav-btn {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  padding: 8px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.nav-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
+.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.nav-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+.nav-btn.primary:hover { background: var(--accent-hover); }
+
+/* --- Step Content Types --- */
+.step-content { max-width: 800px; }
+
+.step-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+}
+
+.step-body { color: var(--text-secondary); font-size: 14px; line-height: 1.75; }
+.step-body p { margin-bottom: 12px; }
+.step-body strong { color: var(--text-primary); font-weight: 600; }
+.step-body em { color: var(--teal); font-style: italic; }
+
+.step-body blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px;
+  background: var(--accent-glow);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 16px 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.step-body code {
+  font-family: var(--font-mono);
+  background: var(--bg-tertiary);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--teal);
+}
+
+.step-body pre {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+
+.step-body pre code {
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* --- TODO Banner --- */
+.todo-banner {
+  margin-top: 20px;
+  background: linear-gradient(135deg, rgba(251,191,36,0.08), rgba(251,191,36,0.03));
+  border: 1px solid rgba(251,191,36,0.3);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: -1px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.todo-banner-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--warning);
+  margin-bottom: 8px;
+}
+.todo-banner-item {
+  font-size: 13px;
+  color: var(--text-primary);
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.todo-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--warning);
+  color: var(--bg-primary);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.todo-line {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* --- Code Editor --- */
+.code-editor-container {
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.code-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border);
+}
+
+.code-editor-header .lang { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+.run-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--success);
+  color: var(--bg-primary);
+  border: none;
+  padding: 6px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.run-btn:hover { filter: brightness(1.1); }
+.run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.run-btn .play-icon { font-size: 10px; }
+
+.code-textarea {
+  width: 100%;
+  min-height: 280px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 16px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  tab-size: 4;
+}
+
+.code-output {
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  max-height: 300px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+  display: none;
+}
+
+.code-output.visible { display: block; }
+.code-output.success { border-left: 3px solid var(--success); }
+.code-output.error { border-left: 3px solid var(--error); color: var(--error); }
+
+.exercise-feedback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+  animation: feedback-slide 0.3s ease-out;
+}
+.exercise-feedback.success {
+  background: var(--success-bg);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: var(--success);
+}
+.exercise-feedback.fail {
+  background: var(--error-bg);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  color: var(--error);
+}
+.exercise-feedback .feedback-icon { font-size: 18px; }
+.exercise-feedback .feedback-text { flex: 1; }
+@keyframes feedback-slide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Quiz / Drag-Drop --- */
+.quiz-container { margin-top: 20px; }
+
+.quiz-pairs {
+  display: grid;
+  gap: 12px;
+}
+
+.quiz-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
+}
+
+.quiz-item .query-text { flex: 1; font-size: 13px; line-height: 1.4; }
+
+.quiz-toggle {
+  display: flex;
+  gap: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.quiz-toggle button {
+  padding: 6px 14px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: none;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.quiz-toggle button.selected-keyword { background: var(--accent); color: white; }
+.quiz-toggle button.selected-semantic { background: var(--teal); color: var(--bg-primary); }
+
+.quiz-item.correct { border-color: var(--success); background: var(--success-bg); }
+.quiz-item.incorrect { border-color: var(--error); background: var(--error-bg); }
+
+.quiz-explanation {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  display: none;
+}
+
+.quiz-item.answered .quiz-explanation { display: block; }
+
+.quiz-check-btn {
+  margin-top: 16px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quiz-check-btn:hover { background: var(--accent-hover); }
+
+/* --- Search Comparison --- */
+.search-comparison {
+  margin-top: 20px;
+}
+
+.search-input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.search-input {
+  flex: 1;
+  padding: 10px 16px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: var(--font-sans);
+  outline: none;
+}
+.search-input:focus { border-color: var(--accent); }
+
+.search-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.search-results-col h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-results-col h4 .badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-weight: 600;
+}
+.badge-keyword { background: var(--warning-bg); color: var(--warning); }
+.badge-semantic { background: rgba(45, 212, 191, 0.15); color: var(--teal); }
+
+.scenario-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.scenario-btn {
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: 7px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.scenario-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+.scenario-btn.active {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.search-insight {
+  background: linear-gradient(135deg, rgba(74,124,255,0.08), rgba(45,212,191,0.05));
+  border: 1px solid rgba(74,124,255,0.2);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+.search-insight strong { color: var(--accent); }
+.search-col-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  font-style: italic;
+}
+.search-verdict {
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+.search-verdict.miss { background: var(--error-bg); color: var(--error); }
+.search-verdict.hit { background: var(--success-bg); color: var(--success); }
+.search-verdict.neutral { background: var(--warning-bg); color: var(--warning); }
+
+.search-result-item {
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  position: relative;
+}
+.search-result-item.irrelevant {
+  border-left: 3px solid var(--error);
+  opacity: 0.85;
+}
+.search-result-item.relevant {
+  border-left: 3px solid var(--success);
+}
+
+.search-result-item .claim-type { color: var(--accent); font-weight: 600; font-size: 11px; }
+.search-result-item .claim-desc { color: var(--text-secondary); margin-top: 4px; }
+.search-result-item .claim-desc .kw-match {
+  background: rgba(251, 191, 36, 0.25);
+  color: var(--warning);
+  padding: 0 3px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.search-result-item .matched-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--text-muted);
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+.search-result-item .relevance-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 100px;
+  margin-left: 6px;
+}
+.relevance-tag.wrong { background: var(--error-bg); color: var(--error); }
+.relevance-tag.right { background: var(--success-bg); color: var(--success); }
+
+/* --- Embedding Visualization --- */
+.embedding-viz {
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.embedding-canvas-container {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  background: var(--bg-primary);
+}
+
+#embeddingCanvas { width: 100%; height: 100%; }
+
+.viz-tooltip {
+  position: absolute;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  max-width: 300px;
+  pointer-events: none;
+  display: none;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.viz-legend {
+  display: flex;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* --- Completion Banner --- */
+.completion-banner {
+  background: linear-gradient(135deg, rgba(74, 124, 255, 0.1), rgba(45, 212, 191, 0.1));
+  border: 1px solid rgba(74, 124, 255, 0.3);
+  border-radius: var(--radius);
+  padding: 24px;
+  text-align: center;
+  margin-top: 24px;
+  display: none;
+}
+
+.completion-banner.visible { display: block; }
+.completion-banner h3 { font-size: 18px; margin-bottom: 8px; }
+.completion-banner p { color: var(--text-secondary); font-size: 14px; }
+
+/* --- Loading Spinner --- */
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- Hint --- */
+.hint-container {
+  margin-top: 12px;
+  display: none;
+}
+
+.hint-container.visible { display: block; }
+
+.hint-toggle {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.hint-content {
+  background: var(--warning-bg);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-top: 6px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--warning);
+  display: none;
+  line-height: 1.5;
+}
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* --- Welcome Screen --- */
+.welcome-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: 40px;
+}
+
+.welcome-screen h2 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.welcome-screen p { color: var(--text-secondary); max-width: 480px; line-height: 1.6; margin-bottom: 8px; }
+
+.welcome-start-btn {
+  margin-top: 24px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 12px 32px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.welcome-start-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+/* --- Clicky AI Assistant --- */
+.clicky-fab {
+  position: fixed;
+  bottom: 88px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+  transition: all 0.2s;
+  z-index: 1000;
+  animation: clicky-pulse 3s infinite;
+}
+
+.clicky-fab:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(99, 102, 241, 0.5); }
+.clicky-fab.active { animation: none; background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+
+.clicky-fab svg { width: 26px; height: 26px; fill: white; }
+
+@keyframes clicky-pulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4); }
+  50% { box-shadow: 0 4px 28px rgba(99, 102, 241, 0.6), 0 0 0 8px rgba(99, 102, 241, 0.1); }
+}
+
+.clicky-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--error);
+  border: 2px solid var(--bg-primary);
+  display: none;
+  animation: clicky-badge-pop 0.3s ease-out;
+}
+
+.clicky-badge.visible { display: block; }
+
+@keyframes clicky-badge-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.clicky-panel {
+  position: fixed;
+  bottom: 156px;
+  right: 24px;
+  width: 400px;
+  max-height: calc(100vh - 180px);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  display: none;
+  flex-direction: column;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.clicky-panel.open { display: flex; animation: clicky-slide-up 0.25s ease-out; }
+
+@keyframes clicky-slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.clicky-header {
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clicky-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.clicky-header-info h4 { font-size: 14px; font-weight: 600; }
+.clicky-header-info .clicky-status { font-size: 11px; color: var(--text-muted); }
+.clicky-header-info .clicky-status.has-key { color: var(--success); }
+
+.clicky-header-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.clicky-header-actions button {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clicky-header-actions button:hover { border-color: var(--accent); color: var(--text-primary); }
+
+.clicky-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 120px;
+  scroll-behavior: smooth;
+}
+.clicky-messages::-webkit-scrollbar { width: 6px; }
+.clicky-messages::-webkit-scrollbar-track { background: transparent; }
+.clicky-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.clicky-messages::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+.clicky-msg {
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 10px 14px;
+  border-radius: 12px;
+  max-width: 92%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.clicky-msg.assistant {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  align-self: flex-start;
+  color: var(--text-secondary);
+}
+
+.clicky-msg.user {
+  background: rgba(99, 102, 241, 0.15);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  align-self: flex-end;
+  color: var(--text-primary);
+}
+
+.clicky-msg.error-alert {
+  background: var(--error-bg);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  align-self: flex-start;
+}
+
+.clicky-msg.error-alert .error-tag {
+  display: inline-block;
+  background: rgba(248, 113, 113, 0.2);
+  color: var(--error);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.clicky-msg strong { color: var(--text-primary); }
+.clicky-msg code {
+  font-family: var(--font-mono);
+  background: rgba(0,0,0,0.25);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--teal);
+  word-break: break-all;
+}
+
+.clicky-msg pre {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 8px 0 4px;
+  overflow-x: auto;
+  max-width: 100%;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.clicky-msg pre code { background: none; padding: 0; font-size: 12px; color: var(--text-primary); }
+
+.clicky-typing {
+  display: flex;
+  gap: 4px;
+  padding: 12px 14px;
+  align-self: flex-start;
+}
+
+.clicky-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: clicky-dot 1.2s infinite;
+}
+
+.clicky-typing span:nth-child(2) { animation-delay: 0.2s; }
+.clicky-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes clicky-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
+.clicky-input-area {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+}
+
+.clicky-input {
+  flex: 1;
+  padding: 9px 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: var(--font-sans);
+  outline: none;
+}
+
+.clicky-input:focus { border-color: rgba(99, 102, 241, 0.5); }
+.clicky-input::placeholder { color: var(--text-muted); }
+
+.clicky-send {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.clicky-send:hover { filter: brightness(1.1); }
+.clicky-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.clicky-quick-actions {
+  padding: 0 14px 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.clicky-quick-btn {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 5px 12px;
+  border-radius: 100px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.clicky-quick-btn:hover { border-color: rgba(99, 102, 241, 0.4); color: var(--text-primary); background: rgba(99, 102, 241, 0.08); }
+
+/* --- Clicky Pointer/Highlighter --- */
+.clicky-pointer {
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+  display: none;
+}
+
+.clicky-pointer.active { display: block; }
+
+.clicky-pointer-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(99, 102, 241, 0.3);
+  border: 3px solid #6366f1;
+  animation: clicky-pointer-ping 1.5s infinite;
+}
+
+@keyframes clicky-pointer-ping {
+  0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+  70% { box-shadow: 0 0 0 16px rgba(99, 102, 241, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+}
+
+.clicky-pointer-label {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #6366f1;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.clicky-pointer-label::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 5px solid #6366f1;
+}
+
+.clicky-highlight {
+  position: fixed;
+  z-index: 998;
+  border: 2px solid rgba(99, 102, 241, 0.6);
+  border-radius: 6px;
+  background: rgba(99, 102, 241, 0.08);
+  pointer-events: none;
+  animation: clicky-highlight-fade 3s forwards;
+  display: none;
+}
+
+.clicky-highlight.active { display: block; }
+
+@keyframes clicky-highlight-fade {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Clicky API key modal */
+.clicky-key-modal {
+  padding: 16px;
+  background: var(--bg-tertiary);
+  border-radius: 8px;
+  margin: 8px 14px;
+  border: 1px solid var(--border);
+}
+
+.clicky-key-modal label { font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 6px; }
+
+.clicky-key-input {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  outline: none;
+  margin-bottom: 8px;
+}
+
+.clicky-key-save {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clicky-key-note { font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.4; }
+
+/* --- Point-to-Ask Mode --- */
+body.point-mode { cursor: crosshair !important; }
+body.point-mode * { cursor: crosshair !important; }
+body.point-mode .clicky-panel,
+body.point-mode .clicky-panel *,
+body.point-mode .clicky-fab,
+body.point-mode .clicky-fab * { cursor: pointer !important; }
+
+.point-mode-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 997;
+  pointer-events: none;
+  display: none;
+}
+
+body.point-mode .point-mode-overlay { display: block; }
+
+.point-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 20px;
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.9), rgba(139, 92, 246, 0.9));
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+}
+
+.point-mode-banner kbd {
+  background: rgba(255,255,255,0.2);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.point-mode-banner .cancel-btn {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  padding: 3px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  margin-left: 8px;
+}
+
+.point-mode-banner .cancel-btn:hover { background: rgba(255,255,255,0.25); }
+
+.point-hover-outline {
+  position: fixed;
+  z-index: 996;
+  border: 2px dashed rgba(99, 102, 241, 0.7);
+  border-radius: 6px;
+  background: rgba(99, 102, 241, 0.06);
+  pointer-events: none;
+  transition: all 0.1s ease-out;
+  display: none;
+}
+
+body.point-mode .point-hover-outline { display: block; }
+
+.point-hover-tag {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  background: rgba(99, 102, 241, 0.95);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Selection tooltip */
+.selection-tooltip {
+  position: fixed;
+  z-index: 1001;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+  display: none;
+  animation: selection-pop 0.2s ease-out;
+  user-select: none;
+}
+
+.selection-tooltip:hover { filter: brightness(1.1); }
+
+@keyframes selection-pop {
+  from { opacity: 0; transform: scale(0.9) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Point-to-ask button in Clicky panel header */
+.point-ask-btn {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border: none;
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.point-ask-btn:hover { filter: brightness(1.1); }
+.point-ask-btn.active { box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.4); }
+
+.point-ask-btn::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 1.5px solid var(--bg-secondary);
+  display: none;
+}
+
+.point-ask-btn.active::after { display: block; }
+
+/* --- Auth Screen --- */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-overlay.hidden { display: none; }
+
+.auth-card {
+  width: 440px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+}
+
+/* auth-logo removed */
+
+.auth-card h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.auth-card .auth-subtitle {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+.auth-course-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-glow);
+  border: 1px solid rgba(74,124,255,0.2);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.auth-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.auth-field input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.auth-field input:focus { border-color: var(--accent); }
+
+.auth-submit {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: filter 0.15s;
+}
+
+.auth-submit:hover { filter: brightness(1.1); }
+
+.auth-toggle {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.auth-toggle a {
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.auth-toggle a:hover { text-decoration: underline; }
+
+.auth-error {
+  color: var(--error);
+  font-size: 12px;
+  margin-top: 4px;
+  display: none;
+}
+
+.auth-error.visible { display: block; }
+
+/* --- User Profile in Sidebar --- */
+.user-profile {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-role {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.logout-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+
+.logout-btn:hover { color: var(--error); }
+
+/* --- Course Header --- */
+.course-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-glow);
+  padding: 3px 10px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+</style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <h2 id="authTitle">Welcome to Scaler Skills</h2>
+    <div class="auth-subtitle" id="authSubtitle">Sign in to track your progress through the course</div>
+    <div class="auth-course-badge">Course: Vector Databases</div>
+
+    <form class="auth-form" id="authForm" onsubmit="handleAuth(event)">
+      <div class="auth-field" id="nameField" style="display:none">
+        <label>Full Name</label>
+        <input type="text" id="authName" placeholder="Jane Smith" autocomplete="name">
+      </div>
+      <div class="auth-field">
+        <label>Email</label>
+        <input type="email" id="authEmail" placeholder="jane@company.com" autocomplete="email" required>
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="authPassword" placeholder="Enter password" autocomplete="current-password" required>
+      </div>
+      <div class="auth-error" id="authError"></div>
+      <button type="submit" class="auth-submit" id="authSubmit">Sign In</button>
+    </form>
+
+    <div class="auth-toggle" id="authToggle">
+      Don't have an account? <a onclick="toggleAuthMode()">Register</a>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <h1>Scaler Skills</h1>
+    </div>
+    <div class="lab-tag">Vector Databases</div>
+    <div class="course-tag">Course &middot; 5 modules &middot; ~2 hours</div>
+  </div>
+
+  <div class="user-profile" id="userProfile" style="display:none">
+    <div class="user-avatar" id="userAvatar">?</div>
+    <div class="user-info">
+      <div class="user-name" id="userName"></div>
+      <div class="user-role">Learner</div>
+    </div>
+    <button class="logout-btn" onclick="logout()" title="Sign out">&#9211;</button>
+  </div>
+
+  <div class="sidebar-status" id="weaviateStatus">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">Checking Weaviate...</span>
+  </div>
+
+  <nav class="module-list" id="moduleList"></nav>
+
+  <div class="sidebar-footer">
+    <div>Progress</div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+    </div>
+    <div style="margin-top: 6px" id="progressText">0 / 5 modules</div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+  <div class="main-header" id="mainHeader" style="display:none">
+    <h2 id="moduleTitle"></h2>
+    <div class="subtitle" id="moduleSubtitle"></div>
+    <div class="objectives" id="moduleObjectives"></div>
+  </div>
+
+  <div class="content-area" id="contentArea">
+    <div class="welcome-screen" id="welcomeScreen">
+      <h2>Vector Databases</h2>
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:8px">Hands-on course</p>
+      <p>Learn how vector databases power semantic search, duplicate detection, and fraud investigation in insurance — through hands-on coding exercises.</p>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:12px">5 modules &middot; ~2 hours &middot; Beginner friendly &middot; Certificate on completion</p>
+      <button class="welcome-start-btn" onclick="selectModule(1)">Start Course</button>
+    </div>
+    <div class="step-content" id="stepContent" style="display:none"></div>
+  </div>
+
+  <div class="step-nav" id="stepNav" style="display:none">
+    <button class="nav-btn" id="prevBtn" onclick="prevStep()">Previous</button>
+    <div class="step-dots" id="stepDots"></div>
+    <button class="nav-btn primary" id="nextBtn" onclick="nextStep()">Next</button>
+  </div>
+</main>
+
+<!-- Clicky AI Assistant -->
+<button class="clicky-fab" id="clickyFab" onclick="toggleClicky()" title="Ask Clicky for help">
+  <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+  <div class="clicky-badge" id="clickyBadge"></div>
+</button>
+
+<div class="clicky-panel" id="clickyPanel">
+  <div class="clicky-header">
+    <div class="clicky-avatar">C</div>
+    <div class="clicky-header-info">
+      <h4>Clicky</h4>
+      <div class="clicky-status" id="clickyApiStatus">AI Teaching Assistant</div>
+    </div>
+    <div class="clicky-header-actions">
+      <button class="point-ask-btn" id="pointAskBtn" onclick="togglePointMode()" title="Point at anything to ask about it (or press Alt+P)">&#10132;</button>
+      <button onclick="toggleClickyConfig()" title="API Key settings">&#9881;</button>
+      <button onclick="clearClickyChat()" title="Clear chat">&#128465;</button>
+      <button onclick="closeClicky()" title="Close panel">&#10005;</button>
+    </div>
+  </div>
+
+  <div id="clickyConfigPanel" style="display:none">
+    <div class="clicky-key-modal">
+      <label>Anthropic API Key (optional — enables smart AI answers)</label>
+      <input type="password" class="clicky-key-input" id="clickyApiKey" placeholder="sk-ant-..." value="">
+      <button class="clicky-key-save" onclick="saveClickyKey()">Save Key</button>
+      <div class="clicky-key-note">Without a key, Clicky uses built-in contextual help. With a key, Clicky uses Claude Haiku to answer any question about the lab.</div>
+    </div>
+  </div>
+
+  <div class="clicky-messages" id="clickyMessages">
+    <div class="clicky-msg assistant">
+      Hey! I'm <strong>Clicky</strong>, your AI lab assistant. I can help you understand concepts, debug code errors, and guide you through exercises. Just ask!
+    </div>
+  </div>
+
+  <div class="clicky-input-area">
+    <input type="text" class="clicky-input" id="clickyInput" placeholder="Ask Clicky anything..." onkeydown="if(event.key==='Enter' && !event.shiftKey) sendClickyMessage()">
+    <button class="clicky-send" onclick="sendClickyMessage()" id="clickySendBtn">&#9654;</button>
+  </div>
+</div>
+
+<!-- Clicky Pointer Overlay -->
+<div class="clicky-pointer" id="clickyPointer">
+  <div class="clicky-pointer-dot"></div>
+  <div class="clicky-pointer-label" id="clickyPointerLabel"></div>
+</div>
+<div class="clicky-highlight" id="clickyHighlight"></div>
+
+<!-- Point-to-Ask overlay -->
+<div class="point-mode-overlay" id="pointModeOverlay">
+  <div class="point-mode-banner">
+    <span>&#10132; Point Mode</span> Click any element to ask about it
+    <kbd>Esc</kbd> to cancel
+    <button class="cancel-btn" onclick="exitPointMode()">Cancel</button>
+  </div>
+</div>
+<div class="point-hover-outline" id="pointHoverOutline">
+  <div class="point-hover-tag" id="pointHoverTag"></div>
+</div>
+<div class="selection-tooltip" id="selectionTooltip" onclick="askAboutSelection()">&#10132; Ask Clicky about this</div>
+
+<script>
+const API = window.location.pathname.replace(/\/+$/, '').replace(/\/index\.html$/, '');
+let modules = [];
+let currentModule = null;
+let currentStepIndex = 0;
+let completedModules = JSON.parse(localStorage.getItem('completedModules') || '{}');
+let completedSteps = JSON.parse(localStorage.getItem('completedSteps') || '{}');
+
+// --- Init ---
+async function init() {
+  checkWeaviate();
+  await loadModules();
+  renderModuleList();
+  updateProgress();
+}
+
+async function checkWeaviate() {
+  try {
+    const res = await fetch(`${API}/api/weaviate/status`);
+    const data = await res.json();
+    const dot = document.getElementById('statusDot');
+    const text = document.getElementById('statusText');
+    if (data.connected) {
+      dot.className = 'status-dot connected';
+      text.textContent = `Weaviate v${data.version} — ${data.object_count} claims`;
+    } else {
+      dot.className = 'status-dot error';
+      text.textContent = 'Weaviate not connected';
+    }
+  } catch {
+    document.getElementById('statusDot').className = 'status-dot error';
+    document.getElementById('statusText').textContent = 'Cannot reach server';
+  }
+}
+
+async function loadModules() {
+  try {
+    const res = await fetch(`${API}/api/modules`);
+    modules = await res.json();
+  } catch {
+    modules = [];
+  }
+}
+
+function renderModuleList() {
+  const list = document.getElementById('moduleList');
+  list.innerHTML = modules.map(m => {
+    const isActive = currentModule && currentModule.id === m.id;
+    const isCompleted = completedModules[m.id];
+    return `
+      <div class="module-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
+           onclick="selectModule(${m.id})">
+        <div class="module-num">${isCompleted ? '&#10003;' : m.id}</div>
+        <div class="module-info">
+          <h3>${m.title}</h3>
+          <div class="module-meta">${m.step_count} steps &middot; ${m.estimated_time}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function selectModule(id) {
+  try {
+    const res = await fetch(`${API}/api/modules/${id}`);
+    currentModule = await res.json();
+    currentStepIndex = 0;
+    document.getElementById('welcomeScreen').style.display = 'none';
+    document.getElementById('stepContent').style.display = 'block';
+    document.getElementById('mainHeader').style.display = 'block';
+    document.getElementById('stepNav').style.display = 'flex';
+    renderModuleHeader();
+    renderStep();
+    renderModuleList();
+  } catch (e) {
+    console.error('Failed to load module:', e);
+  }
+}
+
+function renderModuleHeader() {
+  document.getElementById('moduleTitle').textContent = `Module ${currentModule.id}: ${currentModule.title}`;
+  document.getElementById('moduleSubtitle').textContent = currentModule.subtitle;
+  document.getElementById('moduleObjectives').innerHTML = currentModule.objectives
+    .map(o => `<span class="objective">${o}</span>`).join('');
+}
+
+// --- Step Rendering ---
+function renderStep() {
+  const step = currentModule.steps[currentStepIndex];
+  const container = document.getElementById('stepContent');
+
+  let html = `<h3 class="step-title">${step.title}</h3>`;
+  html += `<div class="step-body">${formatMarkdown(step.content)}</div>`;
+
+  if (step.exercise_type === 'code_exercise') {
+    html += renderCodeEditor(step, true);
+  } else if (step.type === 'code' || (step.type === 'interactive' && step.exercise_type === 'run_code')) {
+    html += renderCodeEditor(step);
+  } else if (step.exercise_type === 'search_comparison') {
+    html += renderSearchComparison();
+  } else if (step.exercise_type === 'embedding_visualization') {
+    html += renderEmbeddingViz();
+  } else if (step.exercise_type === 'drag_drop_match') {
+    html += renderQuiz(step);
+  }
+
+  container.innerHTML = html;
+  renderStepDots();
+  updateNavButtons();
+
+  // Post-render initialization
+  if (step.exercise_type === 'embedding_visualization') {
+    setTimeout(loadEmbeddingViz, 100);
+  }
+}
+
+function formatMarkdown(text) {
+  if (!text) return '';
+  return text
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+    .replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>')
+    .replace(/^/,'<p>').replace(/$/,'</p>');
+}
+
+function extractTodos(code) {
+  const todos = [];
+  code.split('\n').forEach((line, i) => {
+    const m = line.match(/# TODO:\s*(.+)/);
+    if (m) todos.push({ line: i + 1, text: m[1].trim() });
+  });
+  return todos;
+}
+
+function renderCodeEditor(step, isExercise = false) {
+  const code = step.code || '';
+  const stepKey = `${currentModule.id}-${currentStepIndex}`;
+  const savedCode = localStorage.getItem(`code-${stepKey}`) || code;
+
+  const todos = isExercise ? extractTodos(code) : [];
+  const todoBanner = todos.length > 0 ? `
+    <div class="todo-banner">
+      <div class="todo-banner-title">Your tasks</div>
+      ${todos.map((t, i) => `<div class="todo-banner-item"><span class="todo-num">${i + 1}</span> ${escapeHtml(t.text)} <span class="todo-line">line ${t.line}</span></div>`).join('')}
+    </div>
+  ` : '';
+
+  return `
+    ${todoBanner}
+    <div class="code-editor-container">
+      <div class="code-editor-header">
+        <span class="lang">Python</span>
+        <button class="run-btn" onclick="runCode(this)" id="runBtn-${currentStepIndex}">
+          <span class="play-icon">&#9654;</span> Run
+        </button>
+      </div>
+      <textarea class="code-textarea" id="codeEditor-${currentStepIndex}"
+        spellcheck="false"
+        onkeydown="handleTab(event)"
+        oninput="saveCode()">${escapeHtml(savedCode)}</textarea>
+      <div class="code-output" id="codeOutput-${currentStepIndex}"></div>
+    </div>
+    ${isExercise && step.validation ? `
+      <div class="hint-container" id="hintContainer-${currentStepIndex}">
+        <button class="hint-toggle" onclick="toggleHint(${currentStepIndex})">Show hint</button>
+        <div class="hint-content" id="hintContent-${currentStepIndex}">${escapeHtml(step.validation.hint || '')}</div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderSearchComparison() {
+  const step = currentModule.steps[currentStepIndex];
+  const scenarios = step.scenarios || [];
+  const scenarioBtns = scenarios.map((s, i) => `
+    <button class="scenario-btn" onclick="runScenario(${i})">${s.label}</button>
+  `).join('');
+
+  return `
+    <div class="search-comparison">
+      ${scenarios.length ? `<div class="scenario-bar">${scenarioBtns}</div>` : ''}
+      <div class="search-input-row">
+        <input type="text" class="search-input" id="searchInput"
+          placeholder="Or type your own claim description..."
+          value=""
+          onkeydown="if(event.key==='Enter') runSearchComparison()">
+        <button class="search-btn" onclick="runSearchComparison()">Compare</button>
+      </div>
+      <div class="search-insight" id="searchInsight" style="display:none"></div>
+      <div class="search-results-grid">
+        <div class="search-results-col">
+          <h4><span class="badge badge-keyword">Keyword</span> Exact Word Match</h4>
+          <div id="keywordResults"><div class="search-result-item" style="color:var(--text-muted)">Click a scenario above to start</div></div>
+        </div>
+        <div class="search-results-col">
+          <h4><span class="badge badge-semantic">Semantic</span> Meaning Match</h4>
+          <div id="semanticResults"><div class="search-result-item" style="color:var(--text-muted)">Click a scenario above to start</div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+let activeScenario = null;
+
+function runScenario(index) {
+  const step = currentModule.steps[currentStepIndex];
+  const scenario = step.scenarios[index];
+  if (!scenario) return;
+
+  activeScenario = scenario;
+
+  // Highlight active button
+  document.querySelectorAll('.scenario-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === index);
+  });
+
+  document.getElementById('searchInput').value = scenario.semantic_query;
+
+  // Hide insight until results load
+  const insightEl = document.getElementById('searchInsight');
+  insightEl.style.display = 'none';
+
+  runSearchComparison();
+}
+
+function renderEmbeddingViz() {
+  return `
+    <div class="embedding-viz">
+      <div class="embedding-canvas-container">
+        <canvas id="embeddingCanvas"></canvas>
+        <div class="viz-tooltip" id="vizTooltip"></div>
+      </div>
+      <div class="viz-legend" id="vizLegend"></div>
+    </div>
+  `;
+}
+
+function renderQuiz(step) {
+  const pairs = step.quiz_data.pairs;
+  return `
+    <div class="quiz-container">
+      <div class="quiz-pairs">
+        ${pairs.map((p, i) => `
+          <div class="quiz-item" id="quizItem-${i}">
+            <div class="query-text">${p.query}</div>
+            <div class="quiz-toggle">
+              <button onclick="selectQuizAnswer(${i}, 'keyword', this)">Keyword</button>
+              <button onclick="selectQuizAnswer(${i}, 'semantic', this)">Semantic</button>
+            </div>
+            <div class="quiz-explanation">${p.explanation}</div>
+          </div>
+        `).join('')}
+      </div>
+      <button class="quiz-check-btn" onclick="checkQuiz()">Check Answers</button>
+    </div>
+  `;
+}
+
+// --- Code Execution ---
+async function runCode(btn) {
+  const textarea = document.getElementById(`codeEditor-${currentStepIndex}`);
+  const output = document.getElementById(`codeOutput-${currentStepIndex}`);
+  const code = textarea.value;
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Running...';
+  output.className = 'code-output visible';
+  output.textContent = 'Executing...';
+
+  try {
+    const res = await fetch(`${API}/api/execute`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+    const data = await res.json();
+
+    // Remove old feedback banner
+    const oldFeedback = document.getElementById(`exerciseFeedback-${currentStepIndex}`);
+    if (oldFeedback) oldFeedback.remove();
+
+    if (data.success) {
+      output.className = 'code-output visible success';
+      output.textContent = data.output || '(no output)';
+      if (data.errors) output.textContent += '\n\nStderr:\n' + data.errors;
+
+      // Validate if exercise
+      const step = currentModule.steps[currentStepIndex];
+      if (step.validation) {
+        validateExercise(data.output);
+      } else if (step.expected_output_contains) {
+        if (data.output.toLowerCase().includes(step.expected_output_contains.toLowerCase())) {
+          markStepCompleted();
+          showExerciseFeedback(true, 'Exercise complete! Great work.');
+        } else {
+          showExerciseFeedback(false, 'Output doesn\'t match expected result. Check your code and try again.');
+        }
+      } else {
+        markStepCompleted();
+        showExerciseFeedback(true, 'Code executed successfully!');
+      }
+    } else {
+      output.className = 'code-output visible error';
+      output.textContent = data.errors || 'Execution failed';
+      showExerciseFeedback(false, 'Code produced an error. Check the output below.');
+      // Show hint for exercises
+      const hintContainer = document.getElementById(`hintContainer-${currentStepIndex}`);
+      if (hintContainer) hintContainer.className = 'hint-container visible';
+      // Clicky auto-error detection
+      if (typeof clickyOnCodeError === 'function') {
+        clickyOnCodeError(data.errors || 'Execution failed', code);
+      }
+    }
+  } catch (e) {
+    output.className = 'code-output visible error';
+    output.textContent = 'Failed to reach server: ' + e.message;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span class="play-icon">&#9654;</span> Run';
+}
+
+async function validateExercise(output) {
+  try {
+    const res = await fetch(`${API}/api/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        module_id: currentModule.id,
+        step_index: currentStepIndex,
+        output: output,
+      }),
+    });
+    const data = await res.json();
+    if (data.valid) {
+      markStepCompleted();
+      showExerciseFeedback(true, data.message || 'Exercise passed! Well done.');
+    } else {
+      showExerciseFeedback(false, data.message || 'Not quite right. Review your code and try again.');
+      const hintContainer = document.getElementById(`hintContainer-${currentStepIndex}`);
+      if (hintContainer) hintContainer.className = 'hint-container visible';
+    }
+  } catch {}
+}
+
+function showExerciseFeedback(success, message) {
+  // Remove existing
+  const old = document.getElementById(`exerciseFeedback-${currentStepIndex}`);
+  if (old) old.remove();
+
+  const div = document.createElement('div');
+  div.id = `exerciseFeedback-${currentStepIndex}`;
+  div.className = `exercise-feedback ${success ? 'success' : 'fail'}`;
+  div.innerHTML = `<span class="feedback-icon">${success ? '&#10003;' : '&#10007;'}</span><span class="feedback-text">${message}</span>`;
+
+  // Insert after the code output
+  const output = document.getElementById(`codeOutput-${currentStepIndex}`);
+  if (output && output.parentNode) {
+    output.parentNode.insertBefore(div, output.nextSibling);
+  }
+}
+
+// --- Search Comparison ---
+const STOP_WORDS = new Set(['the','a','an','and','or','but','in','on','at','to','for','of','is','it','was','be','are','from','by','with','as','this','that','my','our','their','its','got','has','had','can','will','been','not','all','very','just','right','off']);
+
+async function runSearchComparison() {
+  const query = document.getElementById('searchInput').value;
+  if (!query) return;
+
+  const keywordDiv = document.getElementById('keywordResults');
+  const semanticDiv = document.getElementById('semanticResults');
+  keywordDiv.innerHTML = '<div class="search-result-item"><span class="spinner"></span> Searching...</div>';
+  semanticDiv.innerHTML = '<div class="search-result-item"><span class="spinner"></span> Searching...</div>';
+
+  const expectedTypes = activeScenario?.expected_types || null;
+
+  try {
+    const [kwRes, semRes] = await Promise.all([
+      fetch(`${API}/api/search/keyword`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, limit: 5 }),
+      }),
+      fetch(`${API}/api/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, limit: 5, search_type: 'semantic' }),
+      }),
+    ]);
+
+    const kwData = await kwRes.json();
+    const semData = await semRes.json();
+
+    keywordDiv.innerHTML = renderKeywordResults(kwData.results, expectedTypes);
+    semanticDiv.innerHTML = renderSemanticResults(semData.results, expectedTypes);
+
+    // Show verdict banners
+    const kwCount = kwData.results.length;
+    const semCount = semData.results.length;
+    const isRelevantResult = (r) => expectedTypes && (expectedTypes.includes(r.sub_type) || expectedTypes.includes(r.claim_type));
+    if (expectedTypes && kwCount > 0) {
+      const kwRelevant = kwData.results.filter(isRelevantResult).length;
+      const semRelevant = semData.results.filter(isRelevantResult).length;
+      const label = expectedTypes[0].toLowerCase();
+      keywordDiv.innerHTML = `<div class="search-verdict ${kwRelevant <= 1 ? 'miss' : 'neutral'}">${kwRelevant}/${kwCount} results are actually about ${label}</div>` + keywordDiv.innerHTML;
+      semanticDiv.innerHTML = `<div class="search-verdict ${semRelevant >= 3 ? 'hit' : semRelevant > kwRelevant ? 'hit' : 'neutral'}">${semRelevant}/${semCount} results are about ${label}</div>` + semanticDiv.innerHTML;
+    } else if (kwCount === 0 && semCount > 0) {
+      keywordDiv.innerHTML = `<div class="search-verdict miss">0 results — none of your words appear in any claim</div>` + keywordDiv.innerHTML;
+      semanticDiv.innerHTML = `<div class="search-verdict hit">${semCount} results found by meaning</div>` + semanticDiv.innerHTML;
+    }
+
+    // Show insight after results
+    if (activeScenario) {
+      const insightEl = document.getElementById('searchInsight');
+      insightEl.style.display = 'block';
+      insightEl.innerHTML = activeScenario.insight;
+    }
+
+    markStepCompleted();
+  } catch (e) {
+    keywordDiv.innerHTML = `<div class="search-result-item" style="color:var(--error)">Error: ${e.message}</div>`;
+    semanticDiv.innerHTML = keywordDiv.innerHTML;
+  }
+}
+
+function highlightMatchedWords(text, matchedWords) {
+  if (!matchedWords || matchedWords.length === 0) return escapeHtml(text);
+  // Filter out stop words — only highlight meaningful matches
+  const meaningful = matchedWords.filter(w => !STOP_WORDS.has(w.toLowerCase()));
+  if (meaningful.length === 0) return escapeHtml(text);
+  let result = escapeHtml(text);
+  meaningful.forEach(word => {
+    const regex = new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    result = result.replace(regex, '<span class="kw-match">$1</span>');
+  });
+  return result;
+}
+
+function filterStopWords(words) {
+  return (words || []).filter(w => !STOP_WORDS.has(w.toLowerCase()));
+}
+
+function renderKeywordResults(results, expectedTypes) {
+  if (!results || results.length === 0) {
+    return '<div class="search-result-item" style="color:var(--text-muted)">No results found</div>';
+  }
+  return results.map(r => {
+    const isRelevant = expectedTypes ? (expectedTypes.includes(r.sub_type) || expectedTypes.includes(r.claim_type)) : null;
+    const relevClass = isRelevant === null ? '' : (isRelevant ? 'relevant' : 'irrelevant');
+    const relevTag = isRelevant === null ? '' : (isRelevant
+      ? '<span class="relevance-tag right">Relevant</span>'
+      : '<span class="relevance-tag wrong">Wrong topic</span>');
+    const allMatched = r._matched_words || [];
+    const meaningful = filterStopWords(allMatched);
+    const onlyStopWords = allMatched.length > 0 && meaningful.length === 0;
+    const desc = (r.description || '').substring(0, 160);
+
+    return `<div class="search-result-item ${relevClass}">
+      <div class="claim-type">${r.claim_type || ''} ${r.sub_type ? '/ ' + r.sub_type : ''}${relevTag}</div>
+      <div class="claim-desc">${highlightMatchedWords(desc, allMatched)}</div>
+      ${meaningful.length ? `<div class="matched-on">Found because of: ${meaningful.map(w => `<strong>${w}</strong>`).join(', ')}</div>` : ''}
+      ${onlyStopWords ? `<div class="matched-on">Found only because of filler words (${allMatched.join(', ')})</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderSemanticResults(results, expectedTypes) {
+  if (!results || results.length === 0) {
+    return '<div class="search-result-item" style="color:var(--text-muted)">No results found</div>';
+  }
+  return results.map(r => {
+    const isRelevant = expectedTypes ? (expectedTypes.includes(r.sub_type) || expectedTypes.includes(r.claim_type)) : null;
+    const relevClass = isRelevant === null ? '' : (isRelevant ? 'relevant' : '');
+    const relevTag = isRelevant === null ? '' : (isRelevant
+      ? '<span class="relevance-tag right">Relevant</span>'
+      : '');
+    const confidence = r._certainty ? `<span style="float:right;color:var(--teal)">${(r._certainty * 100).toFixed(0)}% match</span>` : '';
+
+    return `<div class="search-result-item ${relevClass}">
+      <div class="claim-type">${r.claim_type || ''} ${r.sub_type ? '/ ' + r.sub_type : ''}${relevTag}${confidence}</div>
+      <div class="claim-desc">${escapeHtml((r.description || '').substring(0, 160))}</div>
+    </div>`;
+  }).join('');
+}
+
+// --- Embedding Visualization ---
+const TYPE_COLORS = {
+  'Auto': '#4a7cff',
+  'Property': '#f87171',
+  'Liability': '#fbbf24',
+  'Health': '#34d399',
+  'Workers Comp': '#c084fc',
+};
+
+async function loadEmbeddingViz() {
+  const canvas = document.getElementById('embeddingCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const container = canvas.parentElement;
+  canvas.width = container.offsetWidth * 2;
+  canvas.height = container.offsetHeight * 2;
+  canvas.style.width = container.offsetWidth + 'px';
+  canvas.style.height = container.offsetHeight + 'px';
+  ctx.scale(2, 2);
+
+  try {
+    const res = await fetch(`${API}/api/visualize/embeddings?limit=200`);
+    const data = await res.json();
+    const points = data.points;
+
+    if (!points || points.length === 0) {
+      ctx.fillStyle = '#5a6478';
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Load data first (Module 3) to see the visualization', container.offsetWidth / 2, container.offsetHeight / 2);
+      return;
+    }
+
+    const w = container.offsetWidth;
+    const h = container.offsetHeight;
+    const padding = 40;
+
+    // Draw points
+    points.forEach(p => {
+      const x = padding + p.x * (w - padding * 2);
+      const y = padding + p.y * (h - padding * 2);
+      const color = TYPE_COLORS[p.claim_type] || '#8892a8';
+
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.7;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+
+    // Legend
+    const legend = document.getElementById('vizLegend');
+    legend.innerHTML = Object.entries(TYPE_COLORS).map(([type, color]) =>
+      `<div class="legend-item"><div class="legend-dot" style="background:${color}"></div>${type}</div>`
+    ).join('');
+
+    // Tooltip
+    const tooltip = document.getElementById('vizTooltip');
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      let found = null;
+      for (const p of points) {
+        const px = padding + p.x * (w - padding * 2);
+        const py = padding + p.y * (h - padding * 2);
+        if (Math.hypot(mx - px, my - py) < 8) {
+          found = p;
+          break;
+        }
+      }
+
+      if (found) {
+        tooltip.style.display = 'block';
+        tooltip.style.left = (mx + 15) + 'px';
+        tooltip.style.top = (my - 10) + 'px';
+        tooltip.innerHTML = `
+          <div style="color:${TYPE_COLORS[found.claim_type] || '#8892a8'};font-weight:600;margin-bottom:4px">${found.claim_type} — ${found.claim_id}</div>
+          <div style="color:var(--text-secondary)">${found.description}</div>
+        `;
+      } else {
+        tooltip.style.display = 'none';
+      }
+    });
+  } catch (e) {
+    ctx.fillStyle = '#5a6478';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Could not load embeddings — is the server running?', container.offsetWidth / 2, container.offsetHeight / 2);
+  }
+}
+
+// --- Quiz ---
+let quizAnswers = {};
+
+function selectQuizAnswer(index, answer, btn) {
+  quizAnswers[index] = answer;
+  const toggle = btn.parentElement;
+  toggle.querySelectorAll('button').forEach(b => b.className = '');
+  btn.className = answer === 'keyword' ? 'selected-keyword' : 'selected-semantic';
+}
+
+function checkQuiz() {
+  const step = currentModule.steps[currentStepIndex];
+  const pairs = step.quiz_data.pairs;
+  let allCorrect = true;
+
+  pairs.forEach((p, i) => {
+    const item = document.getElementById(`quizItem-${i}`);
+    const userAnswer = quizAnswers[i];
+    if (userAnswer === p.answer) {
+      item.className = 'quiz-item answered correct';
+    } else {
+      item.className = 'quiz-item answered incorrect';
+      allCorrect = false;
+    }
+  });
+
+  if (allCorrect) markStepCompleted();
+}
+
+// --- Navigation ---
+function renderStepDots() {
+  const dots = document.getElementById('stepDots');
+  dots.innerHTML = currentModule.steps.map((_, i) => {
+    const key = `${currentModule.id}-${i}`;
+    const isCompleted = completedSteps[key];
+    const isActive = i === currentStepIndex;
+    return `<div class="step-dot ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}" onclick="goToStep(${i})"></div>`;
+  }).join('');
+}
+
+function updateNavButtons() {
+  document.getElementById('prevBtn').disabled = currentStepIndex === 0;
+  const isLast = currentStepIndex === currentModule.steps.length - 1;
+  const nextBtn = document.getElementById('nextBtn');
+  if (isLast) {
+    const allDone = currentModule.steps.every((_, i) => completedSteps[`${currentModule.id}-${i}`]);
+    if (allDone) {
+      nextBtn.textContent = currentModule.id < modules.length ? 'Next Module' : 'Complete!';
+    } else {
+      nextBtn.textContent = 'Next Module';
+    }
+  } else {
+    nextBtn.textContent = 'Next';
+  }
+}
+
+function nextStep() {
+  if (currentStepIndex < currentModule.steps.length - 1) {
+    currentStepIndex++;
+    renderStep();
+  } else if (currentModule.id < modules.length) {
+    completedModules[currentModule.id] = true;
+    localStorage.setItem('completedModules', JSON.stringify(completedModules));
+    updateProgress();
+    selectModule(currentModule.id + 1);
+  }
+}
+
+function prevStep() {
+  if (currentStepIndex > 0) {
+    currentStepIndex--;
+    renderStep();
+  }
+}
+
+function goToStep(index) {
+  currentStepIndex = index;
+  renderStep();
+}
+
+function markStepCompleted() {
+  const key = `${currentModule.id}-${currentStepIndex}`;
+  completedSteps[key] = true;
+  localStorage.setItem('completedSteps', JSON.stringify(completedSteps));
+  renderStepDots();
+
+  // Check if all steps in module are done
+  const allDone = currentModule.steps.every((_, i) => completedSteps[`${currentModule.id}-${i}`]);
+  if (allDone) {
+    completedModules[currentModule.id] = true;
+    localStorage.setItem('completedModules', JSON.stringify(completedModules));
+    updateProgress();
+    renderModuleList();
+  }
+  // Persist per-user
+  saveUserProgress();
+}
+
+function updateProgress() {
+  const total = modules.length || 5;
+  const done = Object.keys(completedModules).length;
+  const pct = (done / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${done} / ${total} modules`;
+}
+
+// --- Helpers ---
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function handleTab(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const ta = e.target;
+    const start = ta.selectionStart;
+    ta.value = ta.value.substring(0, start) + '    ' + ta.value.substring(ta.selectionEnd);
+    ta.selectionStart = ta.selectionEnd = start + 4;
+  }
+}
+
+function saveCode() {
+  const textarea = document.getElementById(`codeEditor-${currentStepIndex}`);
+  if (textarea) {
+    const key = `code-${currentModule.id}-${currentStepIndex}`;
+    localStorage.setItem(key, textarea.value);
+  }
+}
+
+function toggleHint(stepIndex) {
+  const content = document.getElementById(`hintContent-${stepIndex}`);
+  content.style.display = content.style.display === 'none' ? 'block' : 'none';
+}
+
+// ==============================================
+// --- Clicky AI Assistant ---
+// ==============================================
+
+let clickyOpen = false;
+let clickyHasKey = false;
+let clickyConfigOpen = false;
+
+function toggleClicky() {
+  clickyOpen = !clickyOpen;
+  document.getElementById('clickyPanel').classList.toggle('open', clickyOpen);
+  document.getElementById('clickyFab').classList.toggle('active', clickyOpen);
+  document.getElementById('clickyBadge').classList.remove('visible');
+  if (clickyOpen) {
+    document.getElementById('clickyInput').focus();
+    checkClickyStatus();
+  }
+}
+
+function toggleClickyConfig() {
+  clickyConfigOpen = !clickyConfigOpen;
+  document.getElementById('clickyConfigPanel').style.display = clickyConfigOpen ? 'block' : 'none';
+  // Load saved key
+  const saved = localStorage.getItem('clicky_api_key');
+  if (saved) document.getElementById('clickyApiKey').value = saved;
+}
+
+async function saveClickyKey() {
+  const key = document.getElementById('clickyApiKey').value.trim();
+  if (key) {
+    localStorage.setItem('clicky_api_key', key);
+    try {
+      await fetch(`${API}/api/clicky/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: key }),
+      });
+    } catch {}
+  }
+  clickyConfigOpen = false;
+  document.getElementById('clickyConfigPanel').style.display = 'none';
+  checkClickyStatus();
+}
+
+async function checkClickyStatus() {
+  // Try to configure from saved key
+  const savedKey = localStorage.getItem('clicky_api_key');
+  if (savedKey) {
+    try {
+      await fetch(`${API}/api/clicky/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: savedKey }),
+      });
+    } catch {}
+  }
+  try {
+    const res = await fetch(`${API}/api/clicky/status`);
+    const data = await res.json();
+    clickyHasKey = data.has_key;
+    const el = document.getElementById('clickyApiStatus');
+    if (clickyHasKey) {
+      el.textContent = 'Claude-powered AI assistant';
+      el.className = 'clicky-status has-key';
+    } else {
+      el.textContent = 'Built-in help (add API key for AI)';
+      el.className = 'clicky-status';
+    }
+  } catch {}
+}
+
+function closeClicky() {
+  clickyOpen = false;
+  document.getElementById('clickyPanel').classList.remove('open');
+  document.getElementById('clickyFab').classList.remove('active');
+}
+
+function clearClickyChat() {
+  const msgs = document.getElementById('clickyMessages');
+  msgs.innerHTML = `<div class="clicky-msg assistant">Chat cleared. How can I help?</div>`;
+}
+
+function addClickyMessage(text, role = 'assistant', isError = false) {
+  const msgs = document.getElementById('clickyMessages');
+  const div = document.createElement('div');
+  div.className = `clicky-msg ${role}${isError ? ' error-alert' : ''}`;
+  if (isError) {
+    div.innerHTML = `<div class="error-tag">Error Detected</div>${formatClickyText(text)}`;
+  } else {
+    div.innerHTML = formatClickyText(text);
+  }
+  // Only auto-scroll if user is near the bottom (within 80px)
+  const wasNearBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
+  msgs.appendChild(div);
+  if (wasNearBottom || role === 'user') {
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  return div;
+}
+
+function formatClickyText(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/```(\w*)\n?([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>')
+    .replace(/^(\d+)\. /gm, '<br>$1. ');
+}
+
+function showClickyTyping() {
+  const msgs = document.getElementById('clickyMessages');
+  const wasNearBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
+  const div = document.createElement('div');
+  div.className = 'clicky-typing';
+  div.id = 'clickyTypingIndicator';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  msgs.appendChild(div);
+  if (wasNearBottom) msgs.scrollTop = msgs.scrollHeight;
+}
+
+function hideClickyTyping() {
+  const el = document.getElementById('clickyTypingIndicator');
+  if (el) el.remove();
+}
+
+async function sendClickyMessage(overrideText) {
+  const input = document.getElementById('clickyInput');
+  const text = overrideText || input.value.trim();
+  if (!text) return;
+
+  if (!overrideText) input.value = '';
+  addClickyMessage(text, 'user');
+  showClickyTyping();
+
+  // Gather context
+  const payload = {
+    question: text,
+    module_id: currentModule?.id || null,
+    step_index: currentStepIndex,
+  };
+
+  // Get current code and output if available
+  const codeEditor = document.getElementById(`codeEditor-${currentStepIndex}`);
+  const codeOutput = document.getElementById(`codeOutput-${currentStepIndex}`);
+  if (codeEditor) payload.code = codeEditor.value;
+  if (codeOutput && codeOutput.classList.contains('visible')) {
+    if (codeOutput.classList.contains('error')) {
+      payload.error = codeOutput.textContent;
+    } else {
+      payload.output = codeOutput.textContent;
+    }
+  }
+
+  try {
+    const res = await fetch(`${API}/api/clicky/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    hideClickyTyping();
+    addClickyMessage(data.response);
+
+    // Handle pointer highlights
+    if (data.points && data.points.length > 0) {
+      for (const point of data.points) {
+        highlightElement(point.selector, point.label);
+      }
+    }
+  } catch (e) {
+    hideClickyTyping();
+    addClickyMessage('Sorry, I could not process that request. Is the server running?');
+  }
+}
+
+function clickyQuickAsk(question) {
+  sendClickyMessage(question);
+}
+
+// --- Clicky Auto-Error Detection ---
+function clickyOnCodeError(error, code) {
+  // Show badge on fab
+  if (!clickyOpen) {
+    document.getElementById('clickyBadge').classList.add('visible');
+  }
+
+  // Auto-add error message to chat
+  const shortError = error.split('\n')[0];
+  addClickyMessage(
+    `I noticed your code produced an error:\n\`${shortError}\`\n\nLet me analyze this...`,
+    'assistant',
+    true
+  );
+
+  // Auto-ask for help
+  const payload = {
+    question: 'Help me understand and fix this error',
+    module_id: currentModule?.id || null,
+    step_index: currentStepIndex,
+    code: code,
+    error: error,
+  };
+
+  showClickyTyping();
+  fetch(`${API}/api/clicky/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  .then(res => res.json())
+  .then(data => {
+    hideClickyTyping();
+    addClickyMessage(data.response);
+    if (data.points) data.points.forEach(p => highlightElement(p.selector, p.label));
+  })
+  .catch(() => {
+    hideClickyTyping();
+  });
+}
+
+// --- Clicky Pointer System ---
+function highlightElement(selector, label) {
+  try {
+    const el = document.querySelector(selector);
+    if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    const highlight = document.getElementById('clickyHighlight');
+    const pointer = document.getElementById('clickyPointer');
+    const pointerLabel = document.getElementById('clickyPointerLabel');
+
+    // Highlight the element
+    highlight.style.left = (rect.left - 4) + 'px';
+    highlight.style.top = (rect.top - 4) + 'px';
+    highlight.style.width = (rect.width + 8) + 'px';
+    highlight.style.height = (rect.height + 8) + 'px';
+    highlight.classList.add('active');
+
+    // Show pointer
+    pointer.style.left = (rect.left + rect.width / 2 - 12) + 'px';
+    pointer.style.top = (rect.top - 36) + 'px';
+    pointerLabel.textContent = label;
+    pointer.classList.add('active');
+
+    // Auto-hide after 4 seconds
+    setTimeout(() => {
+      highlight.classList.remove('active');
+      pointer.classList.remove('active');
+    }, 4000);
+  } catch {}
+}
+
+// ==============================================
+// --- Point-to-Ask Mode ---
+// ==============================================
+
+let pointModeActive = false;
+let pointHoverTarget = null;
+let currentSelection = null;
+
+// Element type detection — maps DOM elements to semantic labels and context
+const ELEMENT_DETECTORS = [
+  {
+    match: el => el.closest('.code-textarea'),
+    type: 'code-editor',
+    label: 'Code Editor',
+    getContext: el => {
+      const textarea = el.closest('.code-textarea') || el;
+      return { type: 'code', content: textarea.value, description: 'the code you\'re writing' };
+    }
+  },
+  {
+    match: el => el.closest('.code-output'),
+    type: 'code-output',
+    label: 'Code Output',
+    getContext: el => {
+      const output = el.closest('.code-output');
+      const isError = output.classList.contains('error');
+      return {
+        type: isError ? 'error-output' : 'output',
+        content: output.textContent,
+        description: isError ? 'this error in the output' : 'this code output',
+      };
+    }
+  },
+  {
+    match: el => el.closest('.run-btn'),
+    type: 'run-button',
+    label: 'Run Button',
+    getContext: () => ({ type: 'ui', content: '', description: 'the Run button — click it to execute your code' })
+  },
+  {
+    match: el => el.closest('.code-editor-container'),
+    type: 'code-block',
+    label: 'Code Block',
+    getContext: el => {
+      const container = el.closest('.code-editor-container');
+      const textarea = container?.querySelector('.code-textarea');
+      const output = container?.querySelector('.code-output');
+      return {
+        type: 'code-block',
+        content: textarea?.value || '',
+        output: output?.textContent || '',
+        description: 'this code exercise',
+      };
+    }
+  },
+  {
+    match: el => el.closest('.embedding-viz') || el.closest('#embeddingCanvas'),
+    type: 'visualization',
+    label: 'Embedding Visualization',
+    getContext: () => ({
+      type: 'visualization',
+      content: '',
+      description: 'the 2D embedding visualization — each dot is a claim, positioned by semantic meaning',
+    })
+  },
+  {
+    match: el => el.closest('.search-comparison'),
+    type: 'search-comparison',
+    label: 'Search Comparison',
+    getContext: el => {
+      const input = document.getElementById('searchInput');
+      return {
+        type: 'search-comparison',
+        content: input?.value || '',
+        description: 'the keyword vs. semantic search comparison',
+      };
+    }
+  },
+  {
+    match: el => el.closest('.search-result-item'),
+    type: 'search-result',
+    label: 'Search Result',
+    getContext: el => {
+      const item = el.closest('.search-result-item');
+      return {
+        type: 'search-result',
+        content: item.textContent,
+        description: 'this specific search result',
+      };
+    }
+  },
+  {
+    match: el => el.closest('.quiz-item'),
+    type: 'quiz-question',
+    label: 'Quiz Question',
+    getContext: el => {
+      const item = el.closest('.quiz-item');
+      return {
+        type: 'quiz',
+        content: item.querySelector('.query-text')?.textContent || item.textContent,
+        description: 'this quiz question about keyword vs. semantic search',
+      };
+    }
+  },
+  {
+    match: el => el.closest('.hint-container'),
+    type: 'hint',
+    label: 'Hint',
+    getContext: el => {
+      const hint = el.closest('.hint-container');
+      return { type: 'hint', content: hint.textContent, description: 'this hint' };
+    }
+  },
+  {
+    match: el => el.closest('.objective'),
+    type: 'objective',
+    label: 'Learning Objective',
+    getContext: el => ({
+      type: 'objective',
+      content: el.closest('.objective').textContent,
+      description: 'this learning objective',
+    })
+  },
+  {
+    match: el => el.closest('.module-item'),
+    type: 'module',
+    label: 'Module',
+    getContext: el => {
+      const item = el.closest('.module-item');
+      return {
+        type: 'module',
+        content: item.querySelector('h3')?.textContent || '',
+        description: 'this lab module',
+      };
+    }
+  },
+  {
+    match: el => el.closest('.step-body blockquote'),
+    type: 'example',
+    label: 'Example',
+    getContext: el => ({
+      type: 'example',
+      content: el.closest('blockquote').textContent,
+      description: 'this example',
+    })
+  },
+  {
+    match: el => el.closest('.step-body pre'),
+    type: 'code-snippet',
+    label: 'Code Snippet',
+    getContext: el => ({
+      type: 'code-snippet',
+      content: el.closest('pre').textContent,
+      description: 'this code snippet in the explanation',
+    })
+  },
+  {
+    match: el => el.closest('.step-body'),
+    type: 'concept-text',
+    label: 'Concept Text',
+    getContext: el => {
+      // Get the paragraph or nearest block of text
+      const p = el.closest('p') || el.closest('li') || el;
+      return {
+        type: 'concept',
+        content: p.textContent.substring(0, 300),
+        description: 'this concept explanation',
+      };
+    }
+  },
+  {
+    match: el => el.closest('#statusDot') || el.closest('.sidebar-status'),
+    type: 'weaviate-status',
+    label: 'Weaviate Status',
+    getContext: () => ({
+      type: 'status',
+      content: document.getElementById('statusText')?.textContent || '',
+      description: 'the Weaviate connection status',
+    })
+  },
+];
+
+function detectElement(el) {
+  for (const detector of ELEMENT_DETECTORS) {
+    const matched = detector.match(el);
+    if (matched) {
+      return {
+        type: detector.type,
+        label: detector.label,
+        context: detector.getContext(el),
+        element: matched,
+      };
+    }
+  }
+  // Fallback
+  return {
+    type: 'unknown',
+    label: el.tagName.toLowerCase(),
+    context: { type: 'ui', content: el.textContent?.substring(0, 200) || '', description: 'this element' },
+    element: el,
+  };
+}
+
+function togglePointMode() {
+  if (pointModeActive) {
+    exitPointMode();
+  } else {
+    enterPointMode();
+  }
+}
+
+function enterPointMode() {
+  pointModeActive = true;
+  document.body.classList.add('point-mode');
+  document.getElementById('pointAskBtn').classList.add('active');
+
+  // Open Clicky if not open
+  if (!clickyOpen) {
+    clickyOpen = true;
+    document.getElementById('clickyPanel').classList.toggle('open', true);
+    document.getElementById('clickyFab').classList.toggle('active', true);
+  }
+
+  addClickyMessage('**Point Mode active!** Click on any element in the lab — code editors, outputs, visualizations, concept text — and I\'ll help you understand it.', 'assistant');
+}
+
+function exitPointMode() {
+  pointModeActive = false;
+  document.body.classList.remove('point-mode');
+  document.getElementById('pointAskBtn').classList.remove('active');
+  const outline = document.getElementById('pointHoverOutline');
+  outline.style.display = 'none';
+  pointHoverTarget = null;
+}
+
+// Hover tracking in point mode
+document.addEventListener('mousemove', (e) => {
+  if (!pointModeActive) return;
+
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el) return;
+
+  // Ignore Clicky panel itself
+  if (el.closest('.clicky-panel') || el.closest('.clicky-fab') || el.closest('.point-mode-overlay')) {
+    document.getElementById('pointHoverOutline').style.display = 'none';
+    pointHoverTarget = null;
+    return;
+  }
+
+  const detected = detectElement(el);
+  const targetEl = detected.element instanceof Element ? detected.element : el;
+
+  if (targetEl === pointHoverTarget) return;
+  pointHoverTarget = targetEl;
+
+  const rect = targetEl.getBoundingClientRect();
+  const outline = document.getElementById('pointHoverOutline');
+  const tag = document.getElementById('pointHoverTag');
+
+  outline.style.display = 'block';
+  outline.style.left = (rect.left - 3) + 'px';
+  outline.style.top = (rect.top - 3) + 'px';
+  outline.style.width = (rect.width + 6) + 'px';
+  outline.style.height = (rect.height + 6) + 'px';
+  tag.textContent = detected.label;
+});
+
+// Click capture in point mode — use mousedown on capture phase for reliability
+function handlePointClick(e) {
+  if (!pointModeActive) return;
+
+  // Use target as primary, elementFromPoint as fallback
+  let el = e.target;
+  if (e.clientX && e.clientY) {
+    el = document.elementFromPoint(e.clientX, e.clientY) || el;
+  }
+  if (!el) return;
+
+  // Ignore Clicky panel and overlay controls
+  if (el.closest('.clicky-panel') || el.closest('.clicky-fab') || el.closest('.point-mode-overlay')) {
+    return;
+  }
+
+  e.preventDefault();
+  e.stopPropagation();
+  e.stopImmediatePropagation();
+
+  const detected = detectElement(el);
+  exitPointMode();
+  askAboutElement(detected);
+}
+
+document.addEventListener('mousedown', handlePointClick, true);
+document.addEventListener('click', (e) => {
+  if (pointModeActive && !e.target.closest('.clicky-panel') && !e.target.closest('.clicky-fab') && !e.target.closest('.point-mode-overlay')) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}, true);
+
+// Keyboard shortcut: Alt+P to toggle point mode, Esc to exit
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && pointModeActive) {
+    exitPointMode();
+  }
+  if (e.altKey && e.key === 'p') {
+    e.preventDefault();
+    togglePointMode();
+  }
+});
+
+function askAboutElement(detected) {
+  const ctx = detected.context;
+  let question = '';
+
+  switch (ctx.type) {
+    case 'code':
+      question = `Help me understand this code I'm writing:\n\`\`\`python\n${ctx.content.substring(0, 500)}\n\`\`\``;
+      break;
+    case 'error-output':
+      question = `I got this error. What went wrong and how do I fix it?\n\`\`\`\n${ctx.content.substring(0, 400)}\n\`\`\``;
+      break;
+    case 'output':
+      question = `Explain this output — what does it mean?\n\`\`\`\n${ctx.content.substring(0, 400)}\n\`\`\``;
+      break;
+    case 'code-block':
+      question = `Help me with this exercise. Here's my code:\n\`\`\`python\n${ctx.content.substring(0, 400)}\n\`\`\`${ctx.output ? `\nOutput: ${ctx.output.substring(0, 200)}` : ''}`;
+      break;
+    case 'visualization':
+      question = 'Explain what this embedding visualization is showing me. How should I interpret the clusters and positions of the dots?';
+      break;
+    case 'search-comparison':
+      question = ctx.content
+        ? `Explain the difference between keyword and semantic search results for the query "${ctx.content}". Why do they return different results?`
+        : 'Explain how keyword search and semantic search work differently, and why the results are different.';
+      break;
+    case 'search-result':
+      question = `Why did this search result come up? Explain how it matches the query:\n"${ctx.content.substring(0, 200)}"`;
+      break;
+    case 'quiz':
+      question = `Help me think through this quiz question: "${ctx.content}" — should this use keyword or semantic search, and why?`;
+      break;
+    case 'concept':
+      question = `I'm reading this and want to understand it better: "${ctx.content}"`;
+      break;
+    case 'code-snippet':
+      question = `Explain this code snippet:\n\`\`\`python\n${ctx.content}\n\`\`\``;
+      break;
+    case 'objective':
+      question = `What does this learning objective mean in practice: "${ctx.content}"?`;
+      break;
+    case 'module':
+      question = `Give me an overview of what I'll learn in the "${ctx.content}" module and how it builds on previous modules.`;
+      break;
+    case 'status':
+      question = `The Weaviate status shows: "${ctx.content}". Is everything working correctly? What does this mean?`;
+      break;
+    case 'example':
+      question = `Explain this example in more detail: "${ctx.content}"`;
+      break;
+    case 'hint':
+      question = `I'm looking at the hint: "${ctx.content}". Can you break this down step by step so I understand what to do?`;
+      break;
+    default:
+      question = ctx.content
+        ? `Help me understand ${ctx.description}: "${ctx.content.substring(0, 200)}"`
+        : `Help me understand ${ctx.description}`;
+  }
+
+  sendClickyMessage(question);
+}
+
+// ==============================================
+// --- Text Selection → Ask Clicky ---
+// ==============================================
+
+document.addEventListener('mouseup', (e) => {
+  if (pointModeActive) return;
+
+  const sel = window.getSelection();
+  const text = sel?.toString().trim();
+  const tooltip = document.getElementById('selectionTooltip');
+
+  if (text && text.length > 3 && text.length < 1000) {
+    currentSelection = text;
+    // Position tooltip near selection
+    const range = sel.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
+    tooltip.style.left = Math.min(rect.left + rect.width / 2 - 80, window.innerWidth - 200) + 'px';
+    tooltip.style.top = (rect.top - 36) + 'px';
+    tooltip.style.display = 'block';
+  } else {
+    tooltip.style.display = 'none';
+    currentSelection = null;
+  }
+});
+
+document.addEventListener('mousedown', (e) => {
+  if (!e.target.closest('.selection-tooltip')) {
+    document.getElementById('selectionTooltip').style.display = 'none';
+  }
+});
+
+function askAboutSelection() {
+  if (!currentSelection) return;
+  document.getElementById('selectionTooltip').style.display = 'none';
+
+  // Open Clicky if needed
+  if (!clickyOpen) {
+    clickyOpen = true;
+    document.getElementById('clickyPanel').classList.toggle('open', true);
+    document.getElementById('clickyFab').classList.toggle('active', true);
+  }
+
+  // Detect if it's code or text
+  const isCode = currentSelection.includes('import ') || currentSelection.includes('def ') ||
+                 currentSelection.includes('print(') || currentSelection.includes('client.') ||
+                 currentSelection.includes('collection.') || currentSelection.includes('=');
+
+  let question;
+  if (isCode) {
+    question = `Explain this code:\n\`\`\`python\n${currentSelection}\n\`\`\``;
+  } else {
+    question = `Explain this to me: "${currentSelection}"`;
+  }
+
+  sendClickyMessage(question);
+  currentSelection = null;
+  window.getSelection().removeAllRanges();
+}
+
+
+// ==============================================
+// --- Auth System ---
+// ==============================================
+
+let authMode = 'login'; // 'login' or 'register'
+let currentUser = null;
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem('lab_users') || '{}');
+}
+
+function saveUsers(users) {
+  localStorage.setItem('lab_users', JSON.stringify(users));
+}
+
+function toggleAuthMode() {
+  authMode = authMode === 'login' ? 'register' : 'login';
+  const isReg = authMode === 'register';
+  document.getElementById('authTitle').textContent = isReg ? 'Create Your Account' : 'Welcome to Scaler Skills';
+  document.getElementById('authSubtitle').textContent = isReg
+    ? 'Register to start the Vector Databases course'
+    : 'Sign in to track your progress through the course';
+  document.getElementById('nameField').style.display = isReg ? 'block' : 'none';
+  document.getElementById('authSubmit').textContent = isReg ? 'Create Account' : 'Sign In';
+  document.getElementById('authToggle').innerHTML = isReg
+    ? 'Already have an account? <a onclick="toggleAuthMode()">Sign In</a>'
+    : 'Don\'t have an account? <a onclick="toggleAuthMode()">Register</a>';
+  document.getElementById('authError').className = 'auth-error';
+}
+
+function handleAuth(e) {
+  e.preventDefault();
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  const password = document.getElementById('authPassword').value;
+  const errEl = document.getElementById('authError');
+
+  if (!email || !password) {
+    errEl.textContent = 'Please fill in all fields';
+    errEl.className = 'auth-error visible';
+    return;
+  }
+
+  const users = getUsers();
+
+  if (authMode === 'register') {
+    const name = document.getElementById('authName').value.trim();
+    if (!name) {
+      errEl.textContent = 'Please enter your name';
+      errEl.className = 'auth-error visible';
+      return;
+    }
+    if (users[email]) {
+      errEl.textContent = 'An account with this email already exists';
+      errEl.className = 'auth-error visible';
+      return;
+    }
+    users[email] = { name, password, enrolledAt: new Date().toISOString() };
+    saveUsers(users);
+    loginUser(email, users[email]);
+  } else {
+    const user = users[email];
+    if (!user || user.password !== password) {
+      errEl.textContent = 'Invalid email or password';
+      errEl.className = 'auth-error visible';
+      return;
+    }
+    loginUser(email, user);
+  }
+}
+
+function loginUser(email, user) {
+  currentUser = { email, ...user };
+  localStorage.setItem('lab_current_user', email);
+
+  // Load user-specific progress
+  const userProgress = JSON.parse(localStorage.getItem(`progress_${email}`) || '{}');
+  completedModules = userProgress.modules || {};
+  completedSteps = userProgress.steps || {};
+  localStorage.setItem('completedModules', JSON.stringify(completedModules));
+  localStorage.setItem('completedSteps', JSON.stringify(completedSteps));
+
+  showApp();
+}
+
+function showApp() {
+  document.getElementById('authOverlay').classList.add('hidden');
+
+  // Show user profile
+  const profileEl = document.getElementById('userProfile');
+  profileEl.style.display = 'flex';
+  const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('userAvatar').textContent = initials;
+  document.getElementById('userName').textContent = currentUser.name;
+
+  // Init the app
+  init();
+  checkClickyStatus();
+}
+
+function logout() {
+  // Save progress before logout
+  saveUserProgress();
+  currentUser = null;
+  localStorage.removeItem('lab_current_user');
+  document.getElementById('authOverlay').classList.remove('hidden');
+  document.getElementById('userProfile').style.display = 'none';
+  // Reset form
+  document.getElementById('authEmail').value = '';
+  document.getElementById('authPassword').value = '';
+  document.getElementById('authName').value = '';
+  document.getElementById('authError').className = 'auth-error';
+}
+
+function saveUserProgress() {
+  if (!currentUser) return;
+  localStorage.setItem(`progress_${currentUser.email}`, JSON.stringify({
+    modules: completedModules,
+    steps: completedSteps,
+  }));
+}
+
+// Override markStepCompleted to save per-user
+const _origMarkStepCompleted = typeof markStepCompleted === 'function' ? markStepCompleted : null;
+
+// --- Start ---
+(function boot() {
+  const savedEmail = localStorage.getItem('lab_current_user');
+  if (savedEmail) {
+    const users = getUsers();
+    const user = users[savedEmail];
+    if (user) {
+      loginUser(savedEmail, user);
+      return;
+    }
+  }
+  // No saved session — show auth screen
+  document.getElementById('authOverlay').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>
