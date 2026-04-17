@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Learn Skills — Vector Databases</title>
+<title>Learn Skills</title>
+<link rel="icon" href="https://www.scaler.com/favicon.ico" type="image/x-icon">
+<link rel="shortcut icon" href="https://www.scaler.com/favicon.ico" type="image/x-icon">
 <style>
 :root {
   --bg-primary: #0f1219;
@@ -662,6 +664,125 @@ body {
 }
 .relevance-tag.wrong { background: var(--error-bg); color: var(--error); }
 .relevance-tag.right { background: var(--success-bg); color: var(--success); }
+
+/* --- Interactive Demo Shared Styles --- */
+.demo-container { margin-top: 20px; }
+.demo-scenario-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.demo-scenario-btn {
+  background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border);
+  padding: 8px 16px; border-radius: 100px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+}
+.demo-scenario-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+.demo-scenario-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.demo-insight {
+  background: linear-gradient(135deg, rgba(74,124,255,0.08), rgba(45,212,191,0.05));
+  border: 1px solid rgba(74,124,255,0.2); border-radius: var(--radius-sm);
+  padding: 14px 18px; font-size: 13px; line-height: 1.6; color: var(--text-primary); margin-top: 16px;
+}
+.demo-insight strong { color: var(--accent); }
+.demo-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.demo-compare-col h4 {
+  font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.demo-compare-col .badge { font-size: 10px; padding: 2px 8px; border-radius: 100px; font-weight: 600; }
+.badge-manual { background: var(--error-bg); color: var(--error); }
+.badge-ai { background: var(--success-bg); color: var(--success); }
+.badge-without { background: var(--error-bg); color: var(--error); }
+.badge-with { background: var(--success-bg); color: var(--success); }
+.badge-prompt-a { background: var(--warning-bg); color: var(--warning); }
+.badge-prompt-b { background: var(--success-bg); color: var(--success); }
+.demo-output-box {
+  background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6;
+  color: var(--text-secondary); white-space: pre-wrap; min-height: 80px;
+}
+.demo-output-box.error { border-left: 3px solid var(--error); }
+.demo-output-box.success { border-left: 3px solid var(--success); }
+
+/* Blind Spot Demo (Langfuse) */
+.blind-spot-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 12px; }
+.blind-spot-table th { text-align: left; padding: 8px 12px; border-bottom: 2px solid var(--border); color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.blind-spot-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.blind-spot-table tr.wrong td { background: rgba(239,68,68,0.05); }
+.blind-spot-table .status-correct { color: var(--success); font-weight: 600; }
+.blind-spot-table .status-wrong { color: var(--error); font-weight: 600; }
+.blind-spot-table .confidence-low { color: var(--warning); }
+.blind-spot-table .latency-high { color: var(--error); }
+.blind-spot-reveal-btn {
+  background: var(--accent); color: white; border: none; padding: 10px 24px;
+  border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 16px;
+}
+.blind-spot-overlay { position: relative; }
+.blind-spot-hidden td:nth-child(n+4) { filter: blur(5px); user-select: none; }
+
+/* Code Complexity Demo (LangChain) */
+.complexity-steps { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.complexity-step { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; }
+.complexity-step-header { padding: 10px 14px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+.complexity-step-header .step-num { color: var(--accent); margin-right: 8px; }
+.complexity-step-body { display: none; }
+.complexity-step.open .complexity-step-body { display: grid; grid-template-columns: 1fr 1fr; }
+.complexity-code { padding: 12px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; white-space: pre-wrap; border-top: 1px solid var(--border); }
+.complexity-code.without { background: rgba(239,68,68,0.03); border-right: 1px solid var(--border); }
+.complexity-code.with { background: rgba(45,212,191,0.03); }
+.complexity-code-label { font-size: 10px; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.complexity-code-label.bad { color: var(--error); }
+.complexity-code-label.good { color: var(--success); }
+.complexity-counter { display: flex; justify-content: center; gap: 40px; margin-top: 16px; padding: 16px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.complexity-counter .count { font-size: 28px; font-weight: 700; }
+.complexity-counter .count.bad { color: var(--error); }
+.complexity-counter .count.good { color: var(--success); }
+.complexity-counter .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
+
+/* Document Sorting Demo */
+.doc-sorting-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.doc-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; cursor: pointer; transition: all 0.15s; }
+.doc-card:hover { border-color: var(--accent); }
+.doc-card.revealed { cursor: default; }
+.doc-card .doc-snippet { font-size: 12px; line-height: 1.5; color: var(--text-secondary); font-family: var(--font-mono); white-space: pre-wrap; margin-bottom: 10px; }
+.doc-card .doc-id { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+.doc-classify-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.doc-classify-btn { background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-secondary); padding: 4px 12px; border-radius: 100px; font-size: 11px; cursor: pointer; transition: all 0.15s; }
+.doc-classify-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+.doc-classify-btn.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.doc-classify-btn.incorrect { background: var(--error-bg); border-color: var(--error); color: var(--error); }
+.doc-result { font-size: 12px; margin-top: 8px; padding: 6px 10px; border-radius: var(--radius-sm); }
+.doc-result.correct { background: var(--success-bg); color: var(--success); }
+.doc-result.incorrect { background: var(--error-bg); color: var(--error); }
+.doc-score-bar { display: flex; justify-content: center; gap: 24px; margin-top: 16px; padding: 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+
+/* Agent Decision Demo */
+.agent-scenario { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+.agent-step { margin-top: 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.agent-step-header { padding: 12px 16px; font-weight: 600; font-size: 13px; border-bottom: 1px solid var(--border); }
+.agent-options { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; }
+.agent-option-btn {
+  background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary);
+  padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; text-align: left; transition: all 0.15s;
+}
+.agent-option-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+.agent-option-btn.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); cursor: default; }
+.agent-option-btn.incorrect { background: var(--error-bg); border-color: var(--error); color: var(--error); cursor: default; }
+.agent-option-btn.disabled { opacity: 0.5; pointer-events: none; }
+.agent-explanation { font-size: 12px; padding: 8px 16px; color: var(--text-muted); font-style: italic; display: none; }
+.agent-tool-result { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; margin: 8px 16px 12px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--teal); display: none; }
+
+/* Eval Blind Demo */
+.eval-claim-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; font-size: 12px; line-height: 1.6; color: var(--text-secondary); margin: 12px 0; }
+.eval-outputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+.eval-output-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.eval-output-header { padding: 10px 14px; font-weight: 600; font-size: 13px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.eval-output-body { padding: 14px; font-size: 12px; line-height: 1.6; color: var(--text-secondary); white-space: pre-wrap; font-family: var(--font-mono); }
+.eval-vote-btn { background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 16px; border-radius: 100px; font-size: 11px; cursor: pointer; }
+.eval-vote-btn:hover { border-color: var(--accent); color: var(--accent); }
+.eval-vote-btn.selected { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+.eval-scores { display: none; margin-top: 12px; }
+.eval-scores.visible { display: block; }
+.eval-score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.eval-score-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+.eval-score-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 12px; }
+.eval-score-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 2px; }
+.eval-score-fill { height: 100%; border-radius: 2px; }
 
 /* --- Embedding Visualization --- */
 .embedding-viz {
@@ -1348,6 +1469,151 @@ body.point-mode .point-hover-outline { display: block; }
 .point-ask-btn.active::after { display: block; }
 
 /* --- Auth Screen --- */
+/* --- Catalog --- */
+.catalog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: var(--bg-primary);
+  overflow-y: auto;
+}
+.catalog-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+.catalog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 48px;
+}
+.catalog-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.catalog-brand h1 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.catalog-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.catalog-intro {
+  margin-bottom: 36px;
+}
+.catalog-intro h2 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.catalog-intro p {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.course-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 24px;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+.course-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.course-card-icon {
+  font-size: 36px;
+  margin-bottom: 16px;
+}
+.course-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.course-card .card-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+.course-card .card-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.course-card .card-tag {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.course-card .card-tag.level {
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--teal);
+}
+.course-card .card-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 18px;
+  flex: 1;
+}
+.course-card .card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+.course-card .card-progress {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.course-card .card-btn {
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.course-card .card-btn:hover {
+  background: var(--accent-hover);
+}
+.course-card .card-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.course-card .tech-tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(139, 92, 246, 0.12);
+  color: #c084fc;
+  font-weight: 500;
+}
+
 .auth-overlay {
   position: fixed;
   inset: 0;
@@ -1545,8 +1811,7 @@ body.point-mode .point-hover-outline { display: block; }
   <div class="auth-card">
     <img src="https://www.scaler.com/storyblok-assets/f/290352327034910/190x40/762eb27df8/scaler-logo.svg" alt="Scaler" style="height: 32px; margin-bottom: 16px; filter: brightness(0) invert(1);">
     <h2 id="authTitle">Welcome to Learn Skills</h2>
-    <div class="auth-subtitle" id="authSubtitle">Sign in to track your progress through the course</div>
-    <div class="auth-course-badge">Course: Vector Databases</div>
+    <div class="auth-subtitle" id="authSubtitle">Sign in to track your progress</div>
 
     <form class="auth-form" id="authForm" onsubmit="handleAuth(event)">
       <div class="auth-field" id="nameField" style="display:none">
@@ -1571,6 +1836,27 @@ body.point-mode .point-hover-outline { display: block; }
   </div>
 </div>
 
+<!-- Course Catalog -->
+<div class="catalog-overlay" id="catalogOverlay" style="display:none">
+  <div class="catalog-container">
+    <div class="catalog-header">
+      <div class="catalog-brand">
+        <img src="https://www.scaler.com/storyblok-assets/f/290352327034910/190x40/762eb27df8/scaler-logo.svg" alt="Scaler" style="height: 32px; filter: brightness(0) invert(1);">
+        <h1>Learn Skills</h1>
+      </div>
+      <div class="catalog-user" id="catalogUser">
+        <span id="catalogUserName"></span>
+        <button class="logout-btn" onclick="logout()" title="Sign out">&#9211;</button>
+      </div>
+    </div>
+    <div class="catalog-intro">
+      <h2>Choose a Skill to Learn</h2>
+      <p>Hands-on, lab-based courses to build real AI skills. Pick a course and start building.</p>
+    </div>
+    <div class="catalog-grid" id="catalogGrid"></div>
+  </div>
+</div>
+
 <!-- Sidebar -->
 <aside class="sidebar">
   <div class="sidebar-header">
@@ -1578,8 +1864,9 @@ body.point-mode .point-hover-outline { display: block; }
       <img src="https://www.scaler.com/storyblok-assets/f/290352327034910/190x40/762eb27df8/scaler-logo.svg" alt="Scaler" style="height: 28px; filter: brightness(0) invert(1);">
       <h1>Learn Skills</h1>
     </div>
-    <div class="lab-tag">Vector Databases</div>
-    <div class="course-tag">Course &middot; 5 modules &middot; ~2 hours</div>
+    <div class="lab-tag" id="sidebarCourseTag">Vector Databases</div>
+    <div class="course-tag" id="sidebarCourseMeta">Course &middot; 5 modules &middot; ~2 hours</div>
+    <a style="font-size:12px;color:var(--text-muted);cursor:pointer;margin-top:6px;display:inline-block" onclick="showCatalog()">&larr; All Courses</a>
   </div>
 
   <div class="user-profile" id="userProfile" style="display:none">
@@ -1617,10 +1904,10 @@ body.point-mode .point-hover-outline { display: block; }
 
   <div class="content-area" id="contentArea">
     <div class="welcome-screen" id="welcomeScreen">
-      <h2>Vector Databases</h2>
+      <h2 id="welcomeTitle">Vector Databases</h2>
       <p style="font-size:14px;color:var(--text-secondary);margin-bottom:8px">Hands-on course</p>
-      <p>Learn how vector databases power semantic search, duplicate detection, and fraud investigation in insurance — through hands-on coding exercises.</p>
-      <p style="font-size:13px;color:var(--text-muted);margin-top:12px">5 modules &middot; ~2 hours &middot; Beginner friendly &middot; Certificate on completion</p>
+      <p id="welcomeDesc"></p>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:12px" id="welcomeMeta"></p>
       <button class="welcome-start-btn" onclick="selectModule(1)">Start Course</button>
     </div>
     <div class="step-content" id="stepContent" style="display:none"></div>
@@ -1656,7 +1943,7 @@ body.point-mode .point-hover-outline { display: block; }
 
   <div id="clickyConfigPanel" style="display:none">
     <div class="clicky-key-modal">
-      <label>Anthropic API Key (optional — enables smart AI answers)</label>
+      <label>Claude / Anthropic API Key (optional — or set <code>ANTHROPIC_API_KEY</code> or <code>CLAUDE_API_KEY</code> in <code>.env</code>)</label>
       <input type="password" class="clicky-key-input" id="clickyApiKey" placeholder="sk-ant-..." value="">
       <button class="clicky-key-save" onclick="saveClickyKey()">Save Key</button>
       <div class="clicky-key-note">Without a key, Clicky uses built-in contextual help. With a key, Clicky uses Claude Haiku to answer any question about the lab.</div>
@@ -1697,6 +1984,8 @@ body.point-mode .point-hover-outline { display: block; }
 
 <script>
 const API = window.location.pathname.replace(/\/+$/, '').replace(/\/index\.html$/, '');
+let courses = [];
+let currentCourseId = null;
 let modules = [];
 let currentModule = null;
 let currentStepIndex = 0;
@@ -1719,7 +2008,11 @@ async function checkWeaviate() {
     const text = document.getElementById('statusText');
     if (data.connected) {
       dot.className = 'status-dot connected';
-      text.textContent = `Weaviate v${data.version} — ${data.object_count} claims`;
+      if (data.demo_mode) {
+        text.textContent = `Demo — ${data.object_count} claims (in-memory)`;
+      } else {
+        text.textContent = `Weaviate v${data.version} — ${data.object_count} claims`;
+      }
     } else {
       dot.className = 'status-dot error';
       text.textContent = 'Weaviate not connected';
@@ -1732,7 +2025,8 @@ async function checkWeaviate() {
 
 async function loadModules() {
   try {
-    const res = await fetch(`${API}/api/modules`);
+    const url = currentCourseId ? `${API}/api/courses/${currentCourseId}/modules` : `${API}/api/modules`;
+    const res = await fetch(url);
     modules = await res.json();
   } catch {
     modules = [];
@@ -1743,7 +2037,7 @@ function renderModuleList() {
   const list = document.getElementById('moduleList');
   list.innerHTML = modules.map(m => {
     const isActive = currentModule && currentModule.id === m.id;
-    const isCompleted = completedModules[m.id];
+    const isCompleted = completedModules[progressKey(m.id)];
     return `
       <div class="module-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
            onclick="selectModule(${m.id})">
@@ -1759,7 +2053,8 @@ function renderModuleList() {
 
 async function selectModule(id) {
   try {
-    const res = await fetch(`${API}/api/modules/${id}`);
+    const url = currentCourseId ? `${API}/api/courses/${currentCourseId}/modules/${id}` : `${API}/api/modules/${id}`;
+    const res = await fetch(url);
     currentModule = await res.json();
     currentStepIndex = 0;
     document.getElementById('welcomeScreen').style.display = 'none';
@@ -1799,6 +2094,22 @@ function renderStep() {
     html += renderEmbeddingViz();
   } else if (step.exercise_type === 'drag_drop_match') {
     html += renderQuiz(step);
+  } else if (step.exercise_type === 'api_playground') {
+    html += renderApiPlayground(step);
+  } else if (step.exercise_type === 'integration_chaos') {
+    html += renderIntegrationChaos(step);
+  } else if (step.exercise_type === 'blind_spot_demo') {
+    html += renderBlindSpotDemo(step);
+  } else if (step.exercise_type === 'code_complexity_demo') {
+    html += renderCodeComplexityDemo(step);
+  } else if (step.exercise_type === 'rag_need_demo') {
+    html += renderRagNeedDemo(step);
+  } else if (step.exercise_type === 'eval_blind_demo') {
+    html += renderEvalBlindDemo(step);
+  } else if (step.exercise_type === 'document_sorting_demo') {
+    html += renderDocumentSortingDemo(step);
+  } else if (step.exercise_type === 'agent_decision_demo') {
+    html += renderAgentDecisionDemo(step);
   }
 
   container.innerHTML = html;
@@ -1837,7 +2148,7 @@ function extractTodos(code) {
 
 function renderCodeEditor(step, isExercise = false) {
   const code = step.code || '';
-  const stepKey = `${currentModule.id}-${currentStepIndex}`;
+  const stepKey = progressKey(currentModule.id, currentStepIndex);
   const savedCode = localStorage.getItem(`code-${stepKey}`) || code;
 
   const todos = isExercise ? extractTodos(code) : [];
@@ -1886,7 +2197,8 @@ function renderSearchComparison() {
         <input type="text" class="search-input" id="searchInput"
           placeholder="Or type your own claim description..."
           value=""
-          onkeydown="if(event.key==='Enter') runSearchComparison()">
+          onkeydown="if(event.key==='Enter') runSearchComparison()"
+          oninput="activeScenario = null; document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));">
         <button class="search-btn" onclick="runSearchComparison()">Compare</button>
       </div>
       <div class="search-insight" id="searchInsight" style="display:none"></div>
@@ -1958,6 +2270,298 @@ function renderQuiz(step) {
       <button class="quiz-check-btn" onclick="checkQuiz()">Check Answers</button>
     </div>
   `;
+}
+
+// --- Interactive Demo Renderers ---
+
+function renderApiPlayground(step) {
+  const d = step.demo_data;
+  if (!d) return '';
+  const btns = d.scenarios.map((s, i) => `<button class="demo-scenario-btn" onclick="showApiScenario(${i})">${s.label}</button>`).join('');
+  return `<div class="demo-container">
+    <div class="demo-scenario-bar">${btns}</div>
+    <div id="apiInput" style="display:none"></div>
+    <div class="demo-compare-grid" id="apiCompare" style="display:none">
+      <div class="demo-compare-col"><h4><span class="badge badge-manual">Manual</span> Human Process</h4><div class="demo-output-box error" id="apiManual"></div></div>
+      <div class="demo-compare-col"><h4><span class="badge badge-ai">AI</span> Claude API</h4><div class="demo-output-box success" id="apiAi"></div></div>
+    </div>
+    <div class="demo-insight" id="apiInsight" style="display:none"></div>
+  </div>`;
+}
+
+function showApiScenario(i) {
+  const step = currentModule.steps[currentStepIndex];
+  const s = step.demo_data.scenarios[i];
+  document.querySelectorAll('.demo-scenario-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+  document.getElementById('apiInput').style.display = 'block';
+  document.getElementById('apiInput').innerHTML = `<div class="eval-claim-box"><strong>Input:</strong> ${s.input}</div>`;
+  document.getElementById('apiCompare').style.display = 'grid';
+  document.getElementById('apiManual').textContent = s.manual_approach;
+  document.getElementById('apiAi').textContent = s.ai_approach;
+  document.getElementById('apiInsight').style.display = 'block';
+  document.getElementById('apiInsight').innerHTML = `<strong>💡 Insight:</strong> ${s.insight}`;
+}
+
+function renderIntegrationChaos(step) {
+  const d = step.demo_data;
+  if (!d) return '';
+  const btns = d.tools.map((t, i) => `<button class="demo-scenario-btn" onclick="showIntegrationTool(${i})">${t.icon} ${t.name}</button>`).join('');
+  return `<div class="demo-container">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">Click each tool to see the integration code required:</p>
+    <div class="demo-scenario-bar">${btns}</div>
+    <div class="demo-compare-grid" id="integCompare" style="display:none">
+      <div class="demo-compare-col"><h4><span class="badge badge-without">Custom</span> Without MCP</h4><div class="demo-output-box error" id="integCustom" style="font-family:var(--font-mono);font-size:11px"></div></div>
+      <div class="demo-compare-col"><h4><span class="badge badge-with">MCP</span> With MCP</h4><div class="demo-output-box success" id="integMcp" style="font-family:var(--font-mono);font-size:11px"></div></div>
+    </div>
+    <div class="demo-insight" id="integInsight" style="display:none"></div>
+  </div>`;
+}
+
+function showIntegrationTool(i) {
+  const step = currentModule.steps[currentStepIndex];
+  const t = step.demo_data.tools[i];
+  document.querySelectorAll('.demo-scenario-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+  document.getElementById('integCompare').style.display = 'grid';
+  document.getElementById('integCustom').textContent = t.custom_code;
+  document.getElementById('integMcp').textContent = t.mcp_code;
+  const clicked = document.querySelectorAll('.demo-scenario-btn.active').length;
+  const total = step.demo_data.tools.length;
+  if (document.querySelectorAll('.demo-scenario-btn[data-seen]').length < total) {
+    document.querySelectorAll('.demo-scenario-btn').forEach((b, j) => { if (j === i) b.setAttribute('data-seen', '1'); });
+  }
+  const seen = document.querySelectorAll('.demo-scenario-btn[data-seen]').length;
+  if (seen >= total) {
+    document.getElementById('integInsight').style.display = 'block';
+    document.getElementById('integInsight').innerHTML = `<strong>💡 The pattern:</strong> ${step.demo_data.insight}`;
+  }
+}
+
+function renderBlindSpotDemo(step) {
+  const d = step.demo_data;
+  if (!d) return '';
+  const rows = d.claims.map(c => {
+    const isWrong = c.correct !== c.model_says;
+    return `<tr class="blind-spot-hidden">
+      <td>${c.id}</td><td>${c.text}</td><td>${c.model_says}</td>
+      <td class="${isWrong ? 'status-wrong' : 'status-correct'}">${isWrong ? '✗ ' + c.correct : '✓'}</td>
+      <td class="${c.confidence < 0.6 ? 'confidence-low' : ''}">${(c.confidence * 100).toFixed(0)}%</td>
+      <td class="${c.latency_ms > 500 ? 'latency-high' : ''}">${c.latency_ms}ms</td>
+      <td>$${c.cost.toFixed(3)}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="demo-container">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">Your AI claims classifier just processed 6 claims. Everything looks fine... or does it?</p>
+    <div class="blind-spot-overlay" id="blindSpotTable">
+      <table class="blind-spot-table">
+        <thead><tr><th>Claim</th><th>Description</th><th>AI Says</th><th>Actual</th><th>Confidence</th><th>Latency</th><th>Cost</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <button class="blind-spot-reveal-btn" onclick="revealBlindSpots()">🔍 Reveal What's Hidden</button>
+    <div class="demo-insight" id="blindInsight" style="display:none"></div>
+  </div>`;
+}
+
+function revealBlindSpots() {
+  const step = currentModule.steps[currentStepIndex];
+  document.querySelectorAll('.blind-spot-hidden').forEach(r => r.classList.remove('blind-spot-hidden'));
+  document.querySelectorAll('.blind-spot-table tr').forEach(r => {
+    const cells = r.querySelectorAll('td');
+    if (cells.length > 3 && cells[3].classList.contains('status-wrong')) r.classList.add('wrong');
+  });
+  document.querySelector('.blind-spot-reveal-btn').style.display = 'none';
+  document.getElementById('blindInsight').style.display = 'block';
+  document.getElementById('blindInsight').innerHTML = `<strong>⚠️ Hidden problems found:</strong> ${step.demo_data.insight}`;
+}
+
+function renderCodeComplexityDemo(step) {
+  const d = step.demo_data;
+  if (!d) return '';
+  const steps = d.pipeline_steps.map((s, i) => `
+    <div class="complexity-step" onclick="this.classList.toggle('open')">
+      <div class="complexity-step-header"><span><span class="step-num">Step ${i + 1}:</span> ${s.name}</span><span style="color:var(--text-muted);font-size:11px">▼</span></div>
+      <div class="complexity-step-body">
+        <div class="complexity-code without"><span class="complexity-code-label bad">Without LangChain</span>${s.without}</div>
+        <div class="complexity-code with"><span class="complexity-code-label good">With LangChain</span>${s.with}</div>
+      </div>
+    </div>`).join('');
+  return `<div class="demo-container">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">Click each step to see the code comparison:</p>
+    <div class="complexity-steps">${steps}</div>
+    <div class="complexity-counter">
+      <div style="text-align:center"><div class="count bad">${d.line_counts.without}</div><div class="label">Lines without</div></div>
+      <div style="text-align:center;font-size:24px;color:var(--text-muted);align-self:center">vs</div>
+      <div style="text-align:center"><div class="count good">${d.line_counts.with}</div><div class="label">Lines with LangChain</div></div>
+    </div>
+    <div class="demo-insight"><strong>💡 Bottom line:</strong> ${d.insight}</div>
+  </div>`;
+}
+
+function renderRagNeedDemo(step) {
+  const d = step.demo_data;
+  if (!d) return '';
+  const btns = d.queries.map((q, i) => `<button class="demo-scenario-btn" onclick="showRagScenario(${i})">${q.label}</button>`).join('');
+  return `<div class="demo-container">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">Ask Claude about your insurance claims — with and without access to the database:</p>
+    <div class="demo-scenario-bar">${btns}</div>
+    <div class="demo-compare-grid" id="ragCompare" style="display:none">
+      <div class="demo-compare-col"><h4><span class="badge badge-without">Without RAG</span> Claude Alone</h4><div class="demo-output-box error" id="ragWithout"></div></div>
+      <div class="demo-compare-col"><h4><span class="badge badge-with">With RAG</span> Claude + Database</h4><div class="demo-output-box success" id="ragWith"></div></div>
+    </div>
+    <div class="demo-insight" id="ragInsight" style="display:none"></div>
+  </div>`;
+}
+
+function showRagScenario(i) {
+  const step = currentModule.steps[currentStepIndex];
+  const q = step.demo_data.queries[i];
+  document.querySelectorAll('.demo-scenario-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+  document.getElementById('ragCompare').style.display = 'grid';
+  document.getElementById('ragWithout').textContent = q.without_rag;
+  document.getElementById('ragWith').textContent = q.with_rag;
+  document.getElementById('ragInsight').style.display = 'block';
+  const problemLabels = {hallucination: '🚨 Hallucination', generic: '😐 Generic response', no_data: '🚫 No data access'};
+  document.getElementById('ragInsight').innerHTML = `<strong>${problemLabels[q.problem] || 'Problem'}:</strong> ${step.demo_data.insight}`;
+}
+
+function renderEvalBlindDemo(step) {
+  const d = step.demo_data;
+  if (!d) return '';
+  const outputs = d.outputs.map((o, i) => `
+    <div class="eval-output-card">
+      <div class="eval-output-header"><span>${o.label}</span><button class="eval-vote-btn" onclick="voteEval(${i})">👍 Better</button></div>
+      <div class="eval-output-body">${o.response}</div>
+    </div>`).join('');
+  return `<div class="demo-container">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">Read this claim and judge: which AI response is better?</p>
+    <div class="eval-claim-box"><strong>Claim:</strong> ${d.claim}</div>
+    <div class="eval-outputs">${outputs}</div>
+    <div class="eval-scores" id="evalScores">
+      <h4 style="margin:16px 0 10px;font-size:14px">LLM-as-Judge Automated Scores</h4>
+      <div class="eval-score-grid">${d.outputs.map(o => `
+        <div class="eval-score-card">
+          <div style="font-weight:600;font-size:13px;margin-bottom:8px">${o.label}</div>
+          ${Object.entries(o.scores).map(([k, v]) => `
+            <div class="eval-score-row"><span>${k}</span><span style="font-weight:600;color:${v >= 4 ? 'var(--success)' : v >= 3 ? 'var(--warning)' : 'var(--error)'}">${v}/5</span></div>
+            <div class="eval-score-bar"><div class="eval-score-fill" style="width:${v*20}%;background:${v >= 4 ? 'var(--success)' : v >= 3 ? 'var(--warning)' : 'var(--error)'}"></div></div>
+          `).join('')}
+          ${o.issues.length ? `<div style="margin-top:8px;font-size:11px;color:var(--error)">Issues: ${o.issues.join(', ')}</div>` : '<div style="margin-top:8px;font-size:11px;color:var(--success)">✓ No issues found</div>'}
+        </div>`).join('')}
+      </div>
+      <div class="demo-insight"><strong>💡 Why this matters:</strong> ${d.insight}</div>
+    </div>
+  </div>`;
+}
+
+function voteEval(i) {
+  document.querySelectorAll('.eval-vote-btn').forEach((b, j) => b.classList.toggle('selected', j === i));
+  document.getElementById('evalScores').classList.add('visible');
+}
+
+function renderDocumentSortingDemo(step) {
+  const d = step.demo_data;
+  if (!d) return '';
+  const types = ['Medical Record', 'Invoice', 'Correspondence', 'Police Report', 'Internal Memo', 'Claim Form'];
+  const docs = d.documents.map((doc, i) => `
+    <div class="doc-card" id="docCard-${i}">
+      <div class="doc-id">Document #${doc.id} <span style="color:var(--text-muted);font-size:10px">(${doc.difficulty})</span></div>
+      <div class="doc-snippet">${doc.snippet}</div>
+      <div class="doc-classify-row">${types.map(t => `<button class="doc-classify-btn" onclick="classifyDoc(${i},'${t}')">${t}</button>`).join('')}</div>
+      <div class="doc-result" id="docResult-${i}" style="display:none"></div>
+    </div>`).join('');
+  return `<div class="demo-container">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">You're an insurance adjuster. Classify each document — then see how AI compares:</p>
+    <div class="doc-sorting-grid">${docs}</div>
+    <div class="doc-score-bar" id="docScore" style="display:none"></div>
+    <div class="demo-insight" id="docInsight" style="display:none"></div>
+  </div>`;
+}
+
+let docClassifyState = {};
+function classifyDoc(i, chosen) {
+  const step = currentModule.steps[currentStepIndex];
+  const doc = step.demo_data.documents[i];
+  const correct = chosen === doc.correct_type;
+  docClassifyState[i] = correct;
+  const card = document.getElementById(`docCard-${i}`);
+  card.classList.add('revealed');
+  card.querySelectorAll('.doc-classify-btn').forEach(b => {
+    b.classList.remove('correct', 'incorrect');
+    if (b.textContent === chosen) b.classList.add(correct ? 'correct' : 'incorrect');
+    if (b.textContent === doc.correct_type && !correct) b.classList.add('correct');
+    b.style.pointerEvents = 'none';
+  });
+  const res = document.getElementById(`docResult-${i}`);
+  res.style.display = 'block';
+  res.className = `doc-result ${correct ? 'correct' : 'incorrect'}`;
+  res.textContent = correct ? `✓ Correct! → Route to: ${doc.correct_dept}` : `✗ It's a ${doc.correct_type} → Route to: ${doc.correct_dept}`;
+
+  const total = step.demo_data.documents.length;
+  const answered = Object.keys(docClassifyState).length;
+  if (answered >= total) {
+    const score = Object.values(docClassifyState).filter(Boolean).length;
+    document.getElementById('docScore').style.display = 'flex';
+    document.getElementById('docScore').innerHTML = `
+      <div style="text-align:center"><div style="font-size:24px;font-weight:700;color:${score >= 4 ? 'var(--success)' : 'var(--warning)'}">${score}/${total}</div><div style="font-size:11px;color:var(--text-muted)">Your Score</div></div>
+      <div style="text-align:center"><div style="font-size:24px;font-weight:700;color:var(--success)">${total}/${total}</div><div style="font-size:11px;color:var(--text-muted)">AI Score</div></div>
+      <div style="text-align:center"><div style="font-size:24px;font-weight:700;color:var(--teal)">1.8s</div><div style="font-size:11px;color:var(--text-muted)">AI Time (all 5)</div></div>`;
+    document.getElementById('docInsight').style.display = 'block';
+    document.getElementById('docInsight').innerHTML = `<strong>💡 The takeaway:</strong> ${step.demo_data.insight}`;
+  }
+}
+
+let agentStepState = 0;
+function renderAgentDecisionDemo(step) {
+  const d = step.demo_data;
+  if (!d) return '';
+  agentStepState = 0;
+  return `<div class="demo-container">
+    <div class="agent-scenario">${d.scenario}</div>
+    <div id="agentSteps">${renderAgentStep(0, d.steps[0])}</div>
+    <div class="demo-insight" id="agentInsight" style="display:none"></div>
+  </div>`;
+}
+
+function renderAgentStep(idx, s) {
+  const opts = s.options.map((o, i) => `<button class="agent-option-btn" onclick="pickAgentOption(${idx},${i})">${o.label}</button>`).join('');
+  return `<div class="agent-step" id="agentStep-${idx}">
+    <div class="agent-step-header">Step ${idx + 1}: ${s.question}</div>
+    <div class="agent-options">${opts}</div>
+    <div class="agent-explanation" id="agentExpl-${idx}"></div>
+    <div class="agent-tool-result" id="agentTool-${idx}"></div>
+  </div>`;
+}
+
+function pickAgentOption(stepIdx, optIdx) {
+  const step = currentModule.steps[currentStepIndex];
+  const s = step.demo_data.steps[stepIdx];
+  const opt = s.options[optIdx];
+  const btns = document.querySelectorAll(`#agentStep-${stepIdx} .agent-option-btn`);
+  btns.forEach((b, i) => {
+    if (i === optIdx) b.classList.add(opt.correct ? 'correct' : 'incorrect');
+    if (s.options[i].correct && i !== optIdx) b.classList.add('correct');
+    b.classList.add('disabled');
+  });
+  const expl = document.getElementById(`agentExpl-${stepIdx}`);
+  expl.style.display = 'block';
+  expl.textContent = opt.explanation;
+  const tool = document.getElementById(`agentTool-${stepIdx}`);
+  tool.style.display = 'block';
+  tool.innerHTML = `<strong style="color:var(--accent)">🔧 ${s.tool_used}</strong>\n${s.result}`;
+
+  const nextIdx = stepIdx + 1;
+  if (nextIdx < step.demo_data.steps.length) {
+    setTimeout(() => {
+      const container = document.getElementById('agentSteps');
+      container.insertAdjacentHTML('beforeend', renderAgentStep(nextIdx, step.demo_data.steps[nextIdx]));
+      document.getElementById(`agentStep-${nextIdx}`).scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }, 600);
+  } else {
+    setTimeout(() => {
+      document.getElementById('agentInsight').style.display = 'block';
+      document.getElementById('agentInsight').innerHTML = `<strong>💡 The power of agents:</strong> ${step.demo_data.insight}`;
+    }, 600);
+  }
 }
 
 // --- Code Execution ---
@@ -2067,6 +2671,38 @@ function showExerciseFeedback(success, message) {
 // --- Search Comparison ---
 const STOP_WORDS = new Set(['the','a','an','and','or','but','in','on','at','to','for','of','is','it','was','be','are','from','by','with','as','this','that','my','our','their','its','got','has','had','can','will','been','not','all','very','just','right','off']);
 
+function inferExpectedTypes(semanticResults) {
+  // Count sub_types in semantic results to find what the query is about
+  const counts = {};
+  semanticResults.forEach(r => {
+    const t = r.sub_type || r.claim_type;
+    if (t) counts[t] = (counts[t] || 0) + 1;
+  });
+  // Find dominant type(s): any type that appears 2+ times, or the top type
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (sorted.length === 0) return null;
+  const threshold = Math.max(2, Math.ceil(semanticResults.length * 0.4));
+  const types = sorted.filter(([, c]) => c >= 2).map(([t]) => t);
+  return types.length > 0 ? types : [sorted[0][0]];
+}
+
+function generateDynamicInsight(query, kwResults, semResults, expectedTypes, kwRelevant, semRelevant) {
+  const label = expectedTypes[0].toLowerCase();
+  if (kwRelevant === 0 && semRelevant > 0) {
+    return `None of your search words appear in ${label} claims, so keyword search returned unrelated results. Semantic search understood the meaning and found ${semRelevant} relevant ${label} claims.`;
+  }
+  if (semRelevant > kwRelevant) {
+    const kwWords = kwResults.flatMap(r => filterStopWords(r._matched_words || []));
+    const uniqueWords = [...new Set(kwWords)];
+    const wordNote = uniqueWords.length ? ` Keyword matched on words like "${uniqueWords.slice(0, 3).join('", "')}" — which appear in many unrelated claims.` : '';
+    return `Keyword found ${kwRelevant}/${kwResults.length} relevant results.${wordNote} Semantic search understood the intent and found ${semRelevant}/${semResults.length} ${label} claims.`;
+  }
+  if (kwRelevant >= semRelevant && kwRelevant >= 3) {
+    return `Both approaches found relevant ${label} claims here. When your search words closely match the language in the database, keyword search works well! Semantic search shines when words don't match exactly.`;
+  }
+  return `Keyword found ${kwRelevant}/${kwResults.length} and semantic found ${semRelevant}/${semResults.length} relevant ${label} results. Try searching with different words than what's in the claims to see where semantic search really shines.`;
+}
+
 async function runSearchComparison() {
   const query = document.getElementById('searchInput').value;
   if (!query) return;
@@ -2075,8 +2711,6 @@ async function runSearchComparison() {
   const semanticDiv = document.getElementById('semanticResults');
   keywordDiv.innerHTML = '<div class="search-result-item"><span class="spinner"></span> Searching...</div>';
   semanticDiv.innerHTML = '<div class="search-result-item"><span class="spinner"></span> Searching...</div>';
-
-  const expectedTypes = activeScenario?.expected_types || null;
 
   try {
     const [kwRes, semRes] = await Promise.all([
@@ -2095,6 +2729,9 @@ async function runSearchComparison() {
     const kwData = await kwRes.json();
     const semData = await semRes.json();
 
+    // Determine expected types: preset scenario takes priority, else infer from semantic results
+    const expectedTypes = activeScenario?.expected_types || inferExpectedTypes(semData.results);
+
     keywordDiv.innerHTML = renderKeywordResults(kwData.results, expectedTypes);
     semanticDiv.innerHTML = renderSemanticResults(semData.results, expectedTypes);
 
@@ -2102,22 +2739,37 @@ async function runSearchComparison() {
     const kwCount = kwData.results.length;
     const semCount = semData.results.length;
     const isRelevantResult = (r) => expectedTypes && (expectedTypes.includes(r.sub_type) || expectedTypes.includes(r.claim_type));
-    if (expectedTypes && kwCount > 0) {
+
+    if (expectedTypes && (kwCount > 0 || semCount > 0)) {
       const kwRelevant = kwData.results.filter(isRelevantResult).length;
       const semRelevant = semData.results.filter(isRelevantResult).length;
       const label = expectedTypes[0].toLowerCase();
-      keywordDiv.innerHTML = `<div class="search-verdict ${kwRelevant <= 1 ? 'miss' : 'neutral'}">${kwRelevant}/${kwCount} results are actually about ${label}</div>` + keywordDiv.innerHTML;
-      semanticDiv.innerHTML = `<div class="search-verdict ${semRelevant >= 3 ? 'hit' : semRelevant > kwRelevant ? 'hit' : 'neutral'}">${semRelevant}/${semCount} results are about ${label}</div>` + semanticDiv.innerHTML;
+
+      // Keyword verdict
+      if (kwCount > 0) {
+        const kwClass = kwRelevant <= 1 ? 'miss' : kwRelevant >= 4 ? 'hit' : 'neutral';
+        keywordDiv.innerHTML = `<div class="search-verdict ${kwClass}">${kwRelevant}/${kwCount} results are actually about ${label}</div>` + keywordDiv.innerHTML;
+      } else {
+        keywordDiv.innerHTML = `<div class="search-verdict miss">0 results — none of your words appear in any claim</div>` + keywordDiv.innerHTML;
+      }
+
+      // Semantic verdict
+      if (semCount > 0) {
+        const semClass = semRelevant >= 3 ? 'hit' : semRelevant > (kwCount > 0 ? kwRelevant : 0) ? 'hit' : 'neutral';
+        semanticDiv.innerHTML = `<div class="search-verdict ${semClass}">${semRelevant}/${semCount} results are about ${label}</div>` + semanticDiv.innerHTML;
+      }
+
+      // Show insight
+      const insightEl = document.getElementById('searchInsight');
+      if (activeScenario) {
+        insightEl.innerHTML = activeScenario.insight;
+      } else {
+        insightEl.innerHTML = generateDynamicInsight(query, kwData.results, semData.results, expectedTypes, kwRelevant, semRelevant);
+      }
+      insightEl.style.display = 'block';
     } else if (kwCount === 0 && semCount > 0) {
       keywordDiv.innerHTML = `<div class="search-verdict miss">0 results — none of your words appear in any claim</div>` + keywordDiv.innerHTML;
       semanticDiv.innerHTML = `<div class="search-verdict hit">${semCount} results found by meaning</div>` + semanticDiv.innerHTML;
-    }
-
-    // Show insight after results
-    if (activeScenario) {
-      const insightEl = document.getElementById('searchInsight');
-      insightEl.style.display = 'block';
-      insightEl.innerHTML = activeScenario.insight;
     }
 
     markStepCompleted();
@@ -2164,6 +2816,7 @@ function renderKeywordResults(results, expectedTypes) {
       <div class="claim-desc">${highlightMatchedWords(desc, allMatched)}</div>
       ${meaningful.length ? `<div class="matched-on">Found because of: ${meaningful.map(w => `<strong>${w}</strong>`).join(', ')}</div>` : ''}
       ${onlyStopWords ? `<div class="matched-on">Found only because of filler words (${allMatched.join(', ')})</div>` : ''}
+      ${!meaningful.length && !onlyStopWords ? `<div class="matched-on" style="opacity:0.6">Matched on common filler words only</div>` : ''}
     </div>`;
   }).join('');
 }
@@ -2174,10 +2827,10 @@ function renderSemanticResults(results, expectedTypes) {
   }
   return results.map(r => {
     const isRelevant = expectedTypes ? (expectedTypes.includes(r.sub_type) || expectedTypes.includes(r.claim_type)) : null;
-    const relevClass = isRelevant === null ? '' : (isRelevant ? 'relevant' : '');
+    const relevClass = isRelevant === null ? '' : (isRelevant ? 'relevant' : 'irrelevant');
     const relevTag = isRelevant === null ? '' : (isRelevant
       ? '<span class="relevance-tag right">Relevant</span>'
-      : '');
+      : '<span class="relevance-tag wrong">Wrong topic</span>');
     const confidence = r._certainty ? `<span style="float:right;color:var(--teal)">${(r._certainty * 100).toFixed(0)}% match</span>` : '';
 
     return `<div class="search-result-item ${relevClass}">
@@ -2314,7 +2967,7 @@ function checkQuiz() {
 function renderStepDots() {
   const dots = document.getElementById('stepDots');
   dots.innerHTML = currentModule.steps.map((_, i) => {
-    const key = `${currentModule.id}-${i}`;
+    const key = progressKey(currentModule.id, i);
     const isCompleted = completedSteps[key];
     const isActive = i === currentStepIndex;
     return `<div class="step-dot ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}" onclick="goToStep(${i})"></div>`;
@@ -2361,16 +3014,21 @@ function goToStep(index) {
   renderStep();
 }
 
+function progressKey(moduleId, stepIndex) {
+  const prefix = currentCourseId ? `${currentCourseId}:` : '';
+  return stepIndex !== undefined ? `${prefix}${moduleId}-${stepIndex}` : `${prefix}${moduleId}`;
+}
+
 function markStepCompleted() {
-  const key = `${currentModule.id}-${currentStepIndex}`;
+  const key = progressKey(currentModule.id, currentStepIndex);
   completedSteps[key] = true;
   localStorage.setItem('completedSteps', JSON.stringify(completedSteps));
   renderStepDots();
 
   // Check if all steps in module are done
-  const allDone = currentModule.steps.every((_, i) => completedSteps[`${currentModule.id}-${i}`]);
+  const allDone = currentModule.steps.every((_, i) => completedSteps[progressKey(currentModule.id, i)]);
   if (allDone) {
-    completedModules[currentModule.id] = true;
+    completedModules[progressKey(currentModule.id)] = true;
     localStorage.setItem('completedModules', JSON.stringify(completedModules));
     updateProgress();
     renderModuleList();
@@ -2381,7 +3039,10 @@ function markStepCompleted() {
 
 function updateProgress() {
   const total = modules.length || 5;
-  const done = Object.keys(completedModules).length;
+  let done = 0;
+  for (const m of modules) {
+    if (completedModules[progressKey(m.id)]) done++;
+  }
   const pct = (done / total) * 100;
   document.getElementById('progressBar').style.width = pct + '%';
   document.getElementById('progressText').textContent = `${done} / ${total} modules`;
@@ -2407,7 +3068,7 @@ function handleTab(e) {
 function saveCode() {
   const textarea = document.getElementById(`codeEditor-${currentStepIndex}`);
   if (textarea) {
-    const key = `code-${currentModule.id}-${currentStepIndex}`;
+    const key = `code-${progressKey(currentModule.id, currentStepIndex)}`;
     localStorage.setItem(key, textarea.value);
   }
 }
@@ -3189,16 +3850,131 @@ function loginUser(email, user) {
 function showApp() {
   document.getElementById('authOverlay').classList.add('hidden');
 
-  // Show user profile
+  // Show user profile in sidebar
   const profileEl = document.getElementById('userProfile');
   profileEl.style.display = 'flex';
   const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   document.getElementById('userAvatar').textContent = initials;
   document.getElementById('userName').textContent = currentUser.name;
 
-  // Init the app
-  init();
+  // Show catalog first
+  showCatalog();
   checkClickyStatus();
+}
+
+async function showCatalog() {
+  // Fetch courses
+  try {
+    const res = await fetch(`${API}/api/courses`);
+    courses = await res.json();
+  } catch { courses = []; }
+
+  // Hide course view, show catalog
+  document.querySelector('.sidebar').style.display = 'none';
+  document.querySelector('.main').style.display = 'none';
+  const catalog = document.getElementById('catalogOverlay');
+  catalog.style.display = 'block';
+
+  // User info
+  document.getElementById('catalogUserName').textContent = currentUser?.name || '';
+
+  // Render course cards grouped by level
+  const grid = document.getElementById('catalogGrid');
+  const primary = courses.filter(c => c.level === 'Beginner' || c.level === 'Intermediate');
+  const advanced = courses.filter(c => c.level === 'Advanced');
+
+  const renderCard = c => {
+    const courseProgress = getCourseProgress(c.id, c.module_count);
+    const btnLabel = courseProgress > 0 ? 'Continue' : 'Start';
+    return `
+      <div class="course-card" onclick="enterCourse('${c.id}')">
+        <div class="course-card-icon">${c.icon}</div>
+        <h3>${c.title}</h3>
+        <div class="card-subtitle">${c.subtitle}</div>
+        <div class="card-meta">
+          <span class="card-tag level">${c.level}</span>
+          <span class="card-tag">${c.module_count} modules</span>
+          <span class="card-tag">${c.estimated_time}</span>
+        </div>
+        <div class="card-tags">${(c.tags || []).map(t => `<span class="tech-tag">${t}</span>`).join('')}</div>
+        <div class="card-desc">${c.description}</div>
+        <div class="card-footer">
+          <span class="card-progress">${courseProgress > 0 ? Math.round(courseProgress) + '% complete' : ''}</span>
+          <button class="card-btn">${btnLabel}</button>
+        </div>
+      </div>
+    `;
+  };
+
+  grid.innerHTML = `
+    <div class="catalog-section-header" style="grid-column: 1/-1; margin-bottom: -4px;">
+      <h3 style="font-size:15px; color:var(--text-primary); font-weight:600; margin:0;">Core Skills</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0;">Master individual AI technologies</p>
+    </div>
+    ${primary.map(renderCard).join('')}
+    <div class="catalog-section-header" style="grid-column: 1/-1; margin-top: 16px; margin-bottom: -4px; padding-top: 20px; border-top: 1px solid var(--border);">
+      <h3 style="font-size:15px; color:var(--text-primary); font-weight:600; margin:0;">Applied Projects</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0;">Combine multiple skills to solve real problems</p>
+    </div>
+    ${advanced.map(renderCard).join('')}
+  `;
+
+  // Scroll catalog to top
+  catalog.scrollTop = 0;
+}
+
+function getCourseProgress(courseId, moduleCount) {
+  if (!moduleCount) return 0;
+  let completed = 0;
+  for (let i = 1; i <= moduleCount; i++) {
+    if (completedModules[`${courseId}:${i}`] || completedModules[i]) completed++;
+  }
+  return (completed / moduleCount) * 100;
+}
+
+async function enterCourse(courseId) {
+  currentCourseId = courseId;
+
+  // Hide catalog, show course view
+  document.getElementById('catalogOverlay').style.display = 'none';
+  document.querySelector('.sidebar').style.display = 'flex';
+  document.querySelector('.main').style.display = 'flex';
+
+  // Update sidebar header
+  const course = courses.find(c => c.id === courseId);
+  if (course) {
+    document.getElementById('sidebarCourseTag').textContent = course.title;
+    document.getElementById('sidebarCourseMeta').textContent = `Course \u00b7 ${course.module_count} modules \u00b7 ${course.estimated_time}`;
+  }
+
+  // Show/hide Weaviate status based on course
+  const weaviateEl = document.getElementById('weaviateStatus');
+  if (course && course.requires_weaviate !== false) {
+    weaviateEl.style.display = 'flex';
+    checkWeaviate();
+  } else {
+    weaviateEl.style.display = 'none';
+  }
+
+  // Load modules for this course
+  await loadModules();
+  renderModuleList();
+  updateProgress();
+
+  // Reset to welcome screen
+  currentModule = null;
+  currentStepIndex = 0;
+  document.getElementById('welcomeScreen').style.display = 'flex';
+  document.getElementById('stepContent').style.display = 'none';
+  document.getElementById('mainHeader').style.display = 'none';
+  document.getElementById('stepNav').style.display = 'none';
+
+  // Update welcome screen
+  if (course) {
+    document.getElementById('welcomeTitle').textContent = course.title;
+    document.getElementById('welcomeDesc').textContent = course.description;
+    document.getElementById('welcomeMeta').textContent = `${course.module_count} modules \u00b7 ${course.estimated_time} \u00b7 ${course.level}`;
+  }
 }
 
 function logout() {
@@ -3207,7 +3983,11 @@ function logout() {
   currentUser = null;
   localStorage.removeItem('lab_current_user');
   document.getElementById('authOverlay').classList.remove('hidden');
+  document.getElementById('catalogOverlay').style.display = 'none';
+  document.querySelector('.sidebar').style.display = 'none';
+  document.querySelector('.main').style.display = 'none';
   document.getElementById('userProfile').style.display = 'none';
+  currentCourseId = null;
   // Reset form
   document.getElementById('authEmail').value = '';
   document.getElementById('authPassword').value = '';

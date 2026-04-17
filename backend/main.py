@@ -15,19 +15,30 @@ from pydantic import BaseModel
 
 import weaviate_client as wvc_lib
 from lab_modules import get_all_modules, get_module
+from courses import get_all_courses, get_course, get_course_modules, get_course_module
+from demo_store import DemoClaimStore
 
 client = None
+demo_store: DemoClaimStore | None = None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global client
+    global client, demo_store
+    demo_store = None
     try:
         client = wvc_lib.get_client()
         print("Connected to Weaviate")
     except Exception as e:
         print(f"Warning: Could not connect to Weaviate: {e}")
         client = None
+        demo_store = DemoClaimStore()
+        try:
+            loaded = demo_store.reload()
+            print(f"Demo mode (in-memory claims): {loaded}")
+        except Exception as demo_err:
+            print(f"Demo mode could not load embeddings/claims: {demo_err}")
+            demo_store = None
     yield
     if client:
         client.close()
@@ -83,6 +94,37 @@ def get_module_detail(module_id: int):
     return m
 
 
+# --- Course endpoints ---
+
+@app.get("/api/courses")
+def list_courses():
+    return get_all_courses()
+
+
+@app.get("/api/courses/{course_id}")
+def get_course_detail(course_id: str):
+    c = get_course(course_id)
+    if not c:
+        raise HTTPException(404, "Course not found")
+    return {k: v for k, v in c.items() if k != "module_file"}
+
+
+@app.get("/api/courses/{course_id}/modules")
+def list_course_modules(course_id: str):
+    mods = get_course_modules(course_id)
+    if mods is None:
+        raise HTTPException(404, "Course not found")
+    return mods
+
+
+@app.get("/api/courses/{course_id}/modules/{module_id}")
+def get_course_module_detail(course_id: str, module_id: int):
+    m = get_course_module(course_id, module_id)
+    if not m:
+        raise HTTPException(404, "Module not found")
+    return m
+
+
 # --- Code execution ---
 
 @app.post("/api/execute")
@@ -112,32 +154,83 @@ def execute_code(req: ExecuteRequest):
     patched_code = req.code
     # Add auto-import of lab_helpers and monkey-patch weaviate's connect_to_local
     prelude = '''
-import lab_helpers as _lh
+import sys as _sys
+import types as _types
 
-# Monkey-patch: wrap collections.get() to return SmartCollection
-_orig_weaviate_connect = None
+# --- Mock modules for courses that import packages not installed locally ---
+
+class _MockMeta(type):
+    """Metaclass so class-level attribute access also returns mocks."""
+    def __getattr__(cls, name): return cls()
+    def __repr__(cls): return "<mock>"
+
+class _MockObj(metaclass=_MockMeta):
+    """Universal mock that returns itself for any attribute/call."""
+    def __init__(self, *a, **kw): pass
+    def __getattr__(self, name): return _MockObj()
+    def __call__(self, *a, **kw): return _MockObj()
+    def __getitem__(self, key): return _MockObj()
+    def __iter__(self): return iter([])
+    def __repr__(self): return "<mock>"
+    def __str__(self): return ""
+    def __bool__(self): return True
+    def __len__(self): return 0
+    def __enter__(self): return self
+    def __exit__(self, *a): pass
+    def __format__(self, spec): return ""
+    def __eq__(self, other): return False
+    def __hash__(self): return id(self)
+    def __contains__(self, item): return False
+    def __json__(self): return {}
+    def __int__(self): return 0
+    def __float__(self): return 0.0
+
+# Mock commonly imported but not-installed packages
+_mock_pkgs = ["anthropic", "langfuse", "langchain", "langchain_core",
+              "langchain_core.prompts", "langchain_core.output_parsers",
+              "langchain_core.runnables", "langchain.memory",
+              "langchain.agents", "langchain.tools"]
+for _pkg in _mock_pkgs:
+    if _pkg not in _sys.modules:
+        _m = _types.ModuleType(_pkg)
+        _m.__path__ = []
+        _m.__package__ = _pkg
+        for _attr in ["ChatPromptTemplate", "StrOutputParser", "ChatAnthropic",
+                       "RunnableParallel", "RunnablePassthrough", "RunnableLambda",
+                       "ConversationBufferMemory", "ConversationSummaryMemory",
+                       "ConversationChain", "Anthropic", "Langfuse",
+                       "create_react_agent", "Tool", "tool"]:
+            setattr(_m, _attr, _MockObj)
+        _sys.modules[_pkg] = _m
+
+# --- Weaviate patching (only if weaviate is actually installed) ---
 try:
+    import lab_helpers as _lh
+
+    class _PatchedCollections:
+        def __init__(self, original):
+            self._orig = original
+        def get(self, name):
+            col = self._orig.get(name)
+            return _lh.SmartCollection(col)
+        def __getattr__(self, name):
+            return getattr(self._orig, name)
+
     import weaviate as _w
-    _OrigGet = _w.WeaviateClient.collections.__class__
-except:
+    import os as _os
+    _orig_connect = _w.connect_to_local
+    _wv_url = _os.getenv("WEAVIATE_URL", "http://localhost:8080")
+    _wv_host = _wv_url.replace("http://", "").replace("https://", "").split(":")[0]
+    _wv_port = int(_wv_url.split(":")[-1]) if ":" in _wv_url.split("//")[-1] else 8080
+    def _patched_connect(**kwargs):
+        kwargs.setdefault("host", _wv_host)
+        kwargs.setdefault("port", _wv_port)
+        client = _orig_connect(**kwargs)
+        client.collections = _PatchedCollections(client.collections)
+        return client
+    _w.connect_to_local = _patched_connect
+except ImportError:
     pass
-
-class _PatchedCollections:
-    def __init__(self, original):
-        self._orig = original
-    def get(self, name):
-        col = self._orig.get(name)
-        return _lh.SmartCollection(col)
-    def __getattr__(self, name):
-        return getattr(self._orig, name)
-
-import weaviate as _w
-_orig_connect = _w.connect_to_local
-def _patched_connect(**kwargs):
-    client = _orig_connect(**kwargs)
-    client.collections = _PatchedCollections(client.collections)
-    return client
-_w.connect_to_local = _patched_connect
 '''
 
     try:
@@ -199,8 +292,17 @@ def validate_exercise(req: ValidateRequest):
 
 @app.get("/api/weaviate/status")
 def weaviate_status():
+    if demo_store is not None:
+        return {
+            "connected": True,
+            "demo_mode": True,
+            "version": "demo",
+            "collection_exists": True,
+            "object_count": demo_store.count(),
+            "message": "In-memory demo — interactive search works without Docker. Code exercises need a live Weaviate instance.",
+        }
     if not client:
-        return {"connected": False, "error": "Not connected to Weaviate"}
+        return {"connected": False, "error": "Not connected to Weaviate", "demo_mode": False}
     try:
         meta = client.get_meta()
         has_collection = client.collections.exists(wvc_lib.COLLECTION_NAME)
@@ -209,16 +311,20 @@ def weaviate_status():
             count = wvc_lib.get_object_count(client)
         return {
             "connected": True,
+            "demo_mode": False,
             "version": meta.get("version", "unknown"),
             "collection_exists": has_collection,
             "object_count": count,
         }
     except Exception as e:
-        return {"connected": False, "error": str(e)}
+        return {"connected": False, "error": str(e), "demo_mode": False}
 
 
 @app.post("/api/weaviate/reset")
 def reset_weaviate(req: ResetRequest):
+    if demo_store is not None:
+        out = demo_store.reload()
+        return {"status": "reset", "demo_mode": True, **out}
     if not client:
         raise HTTPException(503, "Not connected to Weaviate")
     result = wvc_lib.reset_collection(client)
@@ -236,6 +342,15 @@ def reset_weaviate(req: ResetRequest):
 
 @app.post("/api/search")
 def search_claims(req: SearchRequest):
+    if demo_store is not None:
+        try:
+            if req.search_type == "hybrid":
+                results = demo_store.hybrid_search(req.query, req.limit, req.alpha)
+            else:
+                results = demo_store.semantic_search(req.query, req.limit, req.filters)
+            return {"results": results, "count": len(results), "demo_mode": True}
+        except Exception as e:
+            raise HTTPException(500, str(e))
     if not client:
         raise HTTPException(503, "Not connected to Weaviate")
 
@@ -252,6 +367,12 @@ def search_claims(req: SearchRequest):
 @app.post("/api/search/keyword")
 def keyword_search(req: SearchRequest):
     """Simple keyword search for comparison demos."""
+    if demo_store is not None:
+        try:
+            items = demo_store.keyword_search(req.query, req.limit)
+            return {"results": items, "count": len(items), "demo_mode": True}
+        except Exception as e:
+            raise HTTPException(500, str(e))
     if not client:
         raise HTTPException(503, "Not connected to Weaviate")
 
@@ -278,6 +399,12 @@ def keyword_search(req: SearchRequest):
 
 @app.get("/api/visualize/embeddings")
 def visualize_embeddings(limit: int = 100):
+    if demo_store is not None:
+        try:
+            points = demo_store.get_embeddings_2d(limit=limit)
+            return {"points": points, "count": len(points), "demo_mode": True}
+        except Exception as e:
+            raise HTTPException(500, str(e))
     if not client:
         raise HTTPException(503, "Not connected to Weaviate")
     try:
@@ -292,7 +419,7 @@ def visualize_embeddings(limit: int = 100):
 import os
 import httpx
 
-clicky_api_key = os.getenv("ANTHROPIC_API_KEY", "")
+clicky_api_key = (os.getenv("ANTHROPIC_API_KEY") or os.getenv("CLAUDE_API_KEY") or "").strip()
 
 @app.post("/api/clicky/config")
 def configure_clicky(req: ClickyConfigRequest):
